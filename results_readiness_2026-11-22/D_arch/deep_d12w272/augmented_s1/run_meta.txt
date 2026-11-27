@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 4
+env: {}
+cmd: python /home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/train_variant.py --regime augmented --seed 1 --steps 12000 --lr 5e-4 --grounding-token --depth 12 --dim 272 --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/D_arch/deep_d12w272/augmented_s1
+start: 2026-11-23T05:27:34
+end: 2026-11-23T06:57:29
+exit_code: 0
+duration_s: 5395

@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 5
+env: {}
+cmd: python /home/bsada1/babymedgemma/scripts/train/train.py --regime augmented --seed 4 --steps 12000 --lr 5e-4 --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s4
+start: 2026-11-22T17:38:08
+end: 2026-11-22T18:48:03
+exit_code: 0
+duration_s: 4195

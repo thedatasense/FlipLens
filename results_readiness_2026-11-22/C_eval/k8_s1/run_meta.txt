@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 4
+env: {}
+cmd: python /home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py --ckpt /home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k8_s1/model.pt --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s1/eval.json --splits val --max-clusters 2000 --skip-textonly
+start: 2026-11-23T15:56:13
+end: 2026-11-23T15:59:33
+exit_code: 0
+duration_s: 200

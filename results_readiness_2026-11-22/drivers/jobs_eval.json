@@ -1,0 +1,1316 @@
+[
+ {
+  "name": "P4:table1_repro_released_weights",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/tmp/claude-1012/-home-bsada1-medical-vlm-robustness/c4d63c4a-5d98-416a-8f8b-9d7de0373628/scratchpad/hf_fliplens/model.safetensors",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/release_check/table1_repro.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/release_check",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s0/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s0",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s0/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s0",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s0/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s0",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s0/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s0",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s0/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s0",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s1/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s1",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s1/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s1",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s1/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s1",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s1/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s1",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s1/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s1",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s2/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s2",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s2/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s2",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s2/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s2",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s2/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s2",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s2/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s2",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s3/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s3",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s3/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s3",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s3/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s3",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s3/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s3",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s3/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s3",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s4",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s4/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s4/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s4",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s4",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s4/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s4/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s4",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s4",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s4/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s4/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s4",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s4",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s4/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s4/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s4",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s4",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s4/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s4/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s4",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s5",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s5/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s5/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s5",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s5",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s5/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s5/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s5",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s5",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s5/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s5/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s5",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s5",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s5/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s5/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s5",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s5",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s5/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s5/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s5",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s6",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s6/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s6/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s6",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s6",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s6/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s6/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s6",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s6",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s6/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s6/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s6",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s6",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s6/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s6/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s6",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s6",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s6/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s6/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s6",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_real_s7",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s7/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s7/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s7",
+  "env": {}
+ },
+ {
+  "name": "Aeval:grounded_shuffle_s7",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s7/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s7/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_shuffle_s7",
+  "env": {}
+ },
+ {
+  "name": "Aeval:noground_s7",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_noground/augmented_s7/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s7/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--no-ground"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/noground_s7",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_real_s7",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s7/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s7/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "real"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_real_s7",
+  "env": {}
+ },
+ {
+  "name": "Aeval:pinned_grounded_shuffle_s7",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s7/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s7/eval.json",
+   "--splits",
+   "val",
+   "ood_mimic",
+   "ood_vindr",
+   "--originals-only",
+   "--ground-mode",
+   "shuffle"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/pinned_grounded_shuffle_s7",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k1_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k1_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s0/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s0",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k1_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k1_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s1/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s1",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k1_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k1_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s2/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s2",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k1_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k1_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s3/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k1_s3",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k2_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k2_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s0/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s0",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k2_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k2_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s1/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s1",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k2_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k2_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s2/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s2",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k2_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k2_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s3/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k2_s3",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k4_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k4_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s0/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s0",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k4_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k4_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s1/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s1",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k4_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k4_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s2/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s2",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k4_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k4_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s3/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k4_s3",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k8_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k8_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s0/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s0",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k8_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k8_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s1/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s1",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k8_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k8_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s2/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s2",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k8_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k8_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s3/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k8_s3",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k16_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k16_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s0/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s0",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k16_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k16_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s1/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s1",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k16_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k16_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s2/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s2",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k16_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k16_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s3/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k16_s3",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k24_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_heldout/B/augmented_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s0/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s0",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k48_s0",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s0/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s0/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s0",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k24_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_heldout/B/augmented_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s1/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s1",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k48_s1",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s1/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s1/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s1",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k24_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_heldout/B/augmented_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s2/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s2",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k48_s2",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s2/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s2/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s2",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k24_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_heldout/B/augmented_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s3/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k24_s3",
+  "env": {}
+ },
+ {
+  "name": "Ceval:k48_s3",
+  "cmd": [
+   "python",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py",
+   "--ckpt",
+   "/home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s3/model.pt",
+   "--out",
+   "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s3/eval.json",
+   "--splits",
+   "val",
+   "--max-clusters",
+   "2000",
+   "--skip-textonly"
+  ],
+  "out": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_eval/k48_s3",
+  "env": {}
+ }
+]

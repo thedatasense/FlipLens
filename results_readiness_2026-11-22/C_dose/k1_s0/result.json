@@ -1,0 +1,25 @@
+{
+  "regime": "augmented",
+  "seed": 0,
+  "steps": 12000,
+  "depth": 6,
+  "early_stop_step": 9500,
+  "val_acc": 0.7534409740603494,
+  "vision_dropout": 0.0,
+  "use_ground": true,
+  "n_train": 172576,
+  "n_eval_clusters": 2000,
+  "trainable_params": 14078592,
+  "accuracy": 0.7384285714285714,
+  "accuracy_vision_ablated": 0.5,
+  "grounding_gap": 0.23842857142857143,
+  "flip_rate": 0.315,
+  "dose_k": 1,
+  "subset_positions": [
+    0
+  ],
+  "subset_templates_example": [
+    "lexical_substitution:is there evidence of atelectasis?"
+  ],
+  "lr": 0.0005
+}

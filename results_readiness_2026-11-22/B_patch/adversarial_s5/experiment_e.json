@@ -1,0 +1,52 @@
+{
+  "regime": "adversarial",
+  "seed": 5,
+  "steps": 12000,
+  "depth": 6,
+  "early_stop_step": 11500,
+  "val_acc": 0.5834436209634727,
+  "vision_dropout": 0.0,
+  "use_ground": true,
+  "n_train": 86288,
+  "n_eval_clusters": 2000,
+  "trainable_params": 14078592,
+  "accuracy": 0.5896326530612245,
+  "accuracy_vision_ablated": 0.5065,
+  "grounding_gap": 0.08313265306122453,
+  "flip_rate": 0.872,
+  "n_flip_targets": 60,
+  "n_nonflip_controls": 60,
+  "recovery_rank1_by_layer": [
+    0.9833333333333333,
+    0.9833333333333333,
+    0.9833333333333333,
+    1.0,
+    1.0,
+    0.7166666666666667
+  ],
+  "control_rank1_by_layer": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "net_rank1_by_layer": [
+    0.9833333333333333,
+    0.9833333333333333,
+    0.9833333333333333,
+    1.0,
+    1.0,
+    0.7166666666666667
+  ],
+  "nonflip_disruption_by_layer": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "locus_depth_net30": 0
+}

@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 3
+env: {}
+cmd: python /home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/train_variant.py --regime adversarial --seed 3 --steps 12000 --lr 5e-4 --grounding-token --depth 3 --dim 544 --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/D_arch/shallow_d3w544/adversarial_s3
+start: 2026-11-23T05:08:19
+end: 2026-11-23T05:46:44
+exit_code: 0
+duration_s: 2305

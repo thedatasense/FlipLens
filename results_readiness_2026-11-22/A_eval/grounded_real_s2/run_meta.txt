@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 5
+env: {}
+cmd: python /home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/eval_ckpt.py --ckpt /home/bsada1/babymedgemma/results_transfer_grid/B/augmented_s2/model.pt --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/A_eval/grounded_real_s2/eval.json --splits val ood_mimic ood_vindr --originals-only --ground-mode real
+start: 2026-11-23T15:42:53
+end: 2026-11-23T15:44:58
+exit_code: 0
+duration_s: 125

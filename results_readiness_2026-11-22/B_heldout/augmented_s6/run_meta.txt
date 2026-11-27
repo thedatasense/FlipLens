@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+git_status: ?? results_readiness_2026-11-22/;
+gpu: 1
+extra_env: NANO_GROUND=1,NANO_PARA_HELDOUT=1
+args: --regime augmented --seed 6 --steps 12000 --lr 5e-4 --grounding-token
+start: 2026-11-22T17:18:28-05:00
+end: 2026-11-22T18:26:33-05:00
+exit_code: 0

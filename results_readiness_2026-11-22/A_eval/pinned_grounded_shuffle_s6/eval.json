@@ -1,0 +1,164 @@
+{
+  "ckpt": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/A_grounded/augmented_s6/model.pt",
+  "ground_mode": "shuffle",
+  "vision_mode": "real",
+  "use_ground": true,
+  "perm_seed": 0,
+  "val": {
+    "n_originals": 15112,
+    "acc_originals": 0.5095950238221281,
+    "auc_pooled_originals": 0.516668028184684,
+    "auc_per_finding_mean": 0.5121432746578144,
+    "text_only_acc_originals": 0.5,
+    "per_finding": {
+      "is there atelectasis?": {
+        "n": 1576,
+        "acc": 0.5063451776649747,
+        "auc": 0.5092037285165811
+      },
+      "is there cardiomegaly?": {
+        "n": 1000,
+        "acc": 0.511,
+        "auc": 0.530404
+      },
+      "is there consolidation?": {
+        "n": 1338,
+        "acc": 0.5044843049327354,
+        "auc": 0.5187739771785299
+      },
+      "is there edema?": {
+        "n": 706,
+        "acc": 0.5042492917847026,
+        "auc": 0.5320723222239164
+      },
+      "is there emphysema?": {
+        "n": 744,
+        "acc": 0.5470430107526881,
+        "auc": 0.5601875939414961
+      },
+      "is there fibrosis?": {
+        "n": 502,
+        "acc": 0.5059760956175299,
+        "auc": 0.5149759527626545
+      },
+      "is there hernia?": {
+        "n": 66,
+        "acc": 0.3939393939393939,
+        "auc": 0.4003673094582185
+      },
+      "is there infiltrates?": {
+        "n": 1540,
+        "acc": 0.5038961038961038,
+        "auc": 0.5188969472086356
+      },
+      "is there mass?": {
+        "n": 1510,
+        "acc": 0.5172185430463576,
+        "auc": 0.51154949344327
+      },
+      "is there nodule?": {
+        "n": 1544,
+        "acc": 0.5207253886010362,
+        "auc": 0.5248395930092082
+      },
+      "is there pleural effusion?": {
+        "n": 1552,
+        "acc": 0.5019329896907216,
+        "auc": 0.5112807551280689
+      },
+      "is there pleural thickening?": {
+        "n": 1132,
+        "acc": 0.4911660777385159,
+        "auc": 0.4912784527213475
+      },
+      "is there pneumonia?": {
+        "n": 408,
+        "acc": 0.5049019607843137,
+        "auc": 0.512879661668589
+      },
+      "is there pneumothorax?": {
+        "n": 1494,
+        "acc": 0.5167336010709505,
+        "auc": 0.5332960579488861
+      }
+    }
+  },
+  "ood_mimic": {
+    "n_originals": 450,
+    "acc_originals": 0.5377777777777778,
+    "auc_pooled_originals": 0.5281777777777779,
+    "auc_per_finding_mean": 0.5481086559129382,
+    "text_only_acc_originals": 0.5,
+    "per_finding": {
+      "is there atelectasis?": {
+        "n": 174,
+        "acc": 0.5517241379310345,
+        "auc": 0.5489496630994847
+      },
+      "is there cardiomegaly?": {
+        "n": 80,
+        "acc": 0.5125,
+        "auc": 0.490625
+      },
+      "is there edema?": {
+        "n": 36,
+        "acc": 0.5555555555555556,
+        "auc": 0.5833333333333333
+      },
+      "is there pleural effusion?": {
+        "n": 104,
+        "acc": 0.5673076923076923,
+        "auc": 0.569526627218935
+      }
+    }
+  },
+  "ood_vindr": {
+    "n_originals": 5478,
+    "acc_originals": 0.5255567725447243,
+    "auc_pooled_originals": 0.5320300752280589,
+    "auc_per_finding_mean": 0.5358375519916587,
+    "text_only_acc_originals": 0.5,
+    "per_finding": {
+      "is there cardiomegaly?": {
+        "n": 2410,
+        "acc": 0.5502074688796681,
+        "auc": 0.5708868648955768
+      },
+      "is there consolidation?": {
+        "n": 26,
+        "acc": 0.5384615384615384,
+        "auc": 0.7041420118343195
+      },
+      "is there fibrosis?": {
+        "n": 1206,
+        "acc": 0.4975124378109453,
+        "auc": 0.49884903839013894
+      },
+      "is there infiltrates?": {
+        "n": 168,
+        "acc": 0.49404761904761907,
+        "auc": 0.4885204081632653
+      },
+      "is there nodule?": {
+        "n": 110,
+        "acc": 0.5636363636363636,
+        "auc": 0.5500826446280992
+      },
+      "is there pleural effusion?": {
+        "n": 1144,
+        "acc": 0.5104895104895105,
+        "auc": 0.49643014328329016
+      },
+      "is there pleural thickening?": {
+        "n": 254,
+        "acc": 0.48031496062992124,
+        "auc": 0.4485708971417943
+      },
+      "is there pneumothorax?": {
+        "n": 148,
+        "acc": 0.5405405405405406,
+        "auc": 0.529218407596786
+      }
+    }
+  }
+}

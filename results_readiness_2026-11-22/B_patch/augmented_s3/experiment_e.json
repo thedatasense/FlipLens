@@ -1,0 +1,52 @@
+{
+  "regime": "augmented",
+  "seed": 3,
+  "steps": 12000,
+  "depth": 6,
+  "early_stop_step": 6500,
+  "val_acc": 0.7486103758602435,
+  "vision_dropout": 0.0,
+  "use_ground": true,
+  "n_train": 4228112,
+  "n_eval_clusters": 2000,
+  "trainable_params": 14078592,
+  "accuracy": 0.743969387755102,
+  "accuracy_vision_ablated": 0.5044489795918368,
+  "grounding_gap": 0.23952040816326525,
+  "flip_rate": 0.0465,
+  "n_flip_targets": 60,
+  "n_nonflip_controls": 60,
+  "recovery_rank1_by_layer": [
+    0.5333333333333333,
+    0.7166666666666667,
+    0.9666666666666667,
+    0.9666666666666667,
+    0.9833333333333333,
+    0.55
+  ],
+  "control_rank1_by_layer": [
+    0.0,
+    0.016666666666666666,
+    0.016666666666666666,
+    0.0,
+    0.0,
+    0.16666666666666666
+  ],
+  "net_rank1_by_layer": [
+    0.5333333333333333,
+    0.7,
+    0.95,
+    0.9666666666666667,
+    0.9833333333333333,
+    0.3833333333333334
+  ],
+  "nonflip_disruption_by_layer": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "locus_depth_net30": 0
+}

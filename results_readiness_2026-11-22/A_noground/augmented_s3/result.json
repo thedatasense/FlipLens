@@ -1,0 +1,17 @@
+{
+  "regime": "augmented",
+  "seed": 3,
+  "steps": 12000,
+  "depth": 6,
+  "early_stop_step": 9500,
+  "val_acc": 0.7333906829010058,
+  "vision_dropout": 0.0,
+  "use_ground": false,
+  "n_train": 4228112,
+  "n_eval_clusters": 2000,
+  "trainable_params": 13633536,
+  "accuracy": 0.7342857142857143,
+  "accuracy_vision_ablated": 0.4935,
+  "grounding_gap": 0.24078571428571433,
+  "flip_rate": 0.0405
+}

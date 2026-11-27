@@ -1,0 +1,84 @@
+{
+  "ckpt": "/home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k8_s1/model.pt",
+  "ground_mode": "real",
+  "vision_mode": "real",
+  "use_ground": true,
+  "perm_seed": 0,
+  "val": {
+    "n_originals": 2000,
+    "acc_originals": 0.7405,
+    "auc_pooled_originals": 0.8215598436135708,
+    "auc_per_finding_mean": 0.8203456105303238,
+    "text_only_acc_originals": null,
+    "per_finding": {
+      "is there atelectasis?": {
+        "n": 228,
+        "acc": 0.7280701754385965,
+        "auc": 0.7952366223321992
+      },
+      "is there cardiomegaly?": {
+        "n": 137,
+        "acc": 0.7591240875912408,
+        "auc": 0.8470967741935483
+      },
+      "is there consolidation?": {
+        "n": 172,
+        "acc": 0.7558139534883721,
+        "auc": 0.799053414469236
+      },
+      "is there edema?": {
+        "n": 82,
+        "acc": 0.8170731707317073,
+        "auc": 0.9100241545893719
+      },
+      "is there emphysema?": {
+        "n": 100,
+        "acc": 0.84,
+        "auc": 0.9319727891156462
+      },
+      "is there fibrosis?": {
+        "n": 72,
+        "acc": 0.6666666666666666,
+        "auc": 0.8127428127428128
+      },
+      "is there infiltrates?": {
+        "n": 199,
+        "acc": 0.7035175879396985,
+        "auc": 0.7645989088704789
+      },
+      "is there mass?": {
+        "n": 203,
+        "acc": 0.6798029556650246,
+        "auc": 0.7717201166180758
+      },
+      "is there nodule?": {
+        "n": 187,
+        "acc": 0.679144385026738,
+        "auc": 0.7566361556064072
+      },
+      "is there pleural effusion?": {
+        "n": 219,
+        "acc": 0.7990867579908676,
+        "auc": 0.8845831938399732
+      },
+      "is there pleural thickening?": {
+        "n": 144,
+        "acc": 0.6736111111111112,
+        "auc": 0.7451625386996904
+      },
+      "is there pneumonia?": {
+        "n": 57,
+        "acc": 0.7017543859649122,
+        "auc": 0.7543424317617866
+      },
+      "is there pneumothorax?": {
+        "n": 193,
+        "acc": 0.8341968911917098,
+        "auc": 0.8913230240549828
+      }
+    },
+    "flip_all_phrasings": 0.2865,
+    "flip_heldout_phrasings": 0.2835,
+    "acc_all_phrasings": 0.733234693877551
+  }
+}

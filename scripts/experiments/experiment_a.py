@@ -51,7 +51,7 @@ def phen_disagreement(rows):
 
 
 def run(steps, seed, regime, out, arch="nano"):
-    art = train_model(regime=regime, seed=seed, steps=steps, arch=arch)
+    art = train_model(regime=regime, seed=seed, steps=steps)
     model, ds, device = art["model"], art["eval_ds"], art["device"]
     preds, _, clusters, _ = Mx.predict(model, ds, device)
     flips = Mx.flip_labels(preds, clusters)

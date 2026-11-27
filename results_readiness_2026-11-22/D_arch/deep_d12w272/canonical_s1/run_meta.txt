@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 6
+env: {}
+cmd: python /home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/train_variant.py --regime canonical --seed 1 --steps 12000 --lr 5e-4 --grounding-token --depth 12 --dim 272 --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/D_arch/deep_d12w272/canonical_s1
+start: 2026-11-23T06:08:59
+end: 2026-11-23T07:35:50
+exit_code: 0
+duration_s: 5210

@@ -1,0 +1,39 @@
+{
+  "regime": "augmented",
+  "seed": 0,
+  "steps": 12000,
+  "depth": 6,
+  "early_stop_step": 9000,
+  "val_acc": 0.7543673901535204,
+  "vision_dropout": 0.0,
+  "use_ground": true,
+  "n_train": 776592,
+  "n_eval_clusters": 2000,
+  "trainable_params": 14078592,
+  "accuracy": 0.7489591836734694,
+  "accuracy_vision_ablated": 0.5065,
+  "grounding_gap": 0.24245918367346941,
+  "flip_rate": 0.3025,
+  "dose_k": 8,
+  "subset_positions": [
+    0,
+    1,
+    12,
+    13,
+    24,
+    25,
+    36,
+    37
+  ],
+  "subset_templates_example": [
+    "lexical_substitution:is there evidence of atelectasis?",
+    "lexical_substitution:is there radiographic evidence of atelectasis?",
+    "syntactic_restructuring:can atelectasis be identified?",
+    "syntactic_restructuring:does the image show atelectasis?",
+    "scope_quantification:is there any atelectasis?",
+    "scope_quantification:is there any sign of atelectasis?",
+    "specificity_modulation:is atelectasis visible on this chest radiograph?",
+    "specificity_modulation:is atelectasis present on this study?"
+  ],
+  "lr": 0.0005
+}

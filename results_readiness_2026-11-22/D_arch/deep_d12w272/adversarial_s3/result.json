@@ -1,0 +1,21 @@
+{
+  "regime": "adversarial",
+  "seed": 3,
+  "steps": 12000,
+  "depth": 12,
+  "early_stop_step": 11500,
+  "val_acc": 0.6185812599258868,
+  "vision_dropout": 0.0,
+  "use_ground": true,
+  "n_train": 86288,
+  "n_eval_clusters": 2000,
+  "trainable_params": 13632624,
+  "accuracy": 0.5474591836734694,
+  "accuracy_vision_ablated": 0.4956122448979592,
+  "grounding_gap": 0.051846938775510165,
+  "flip_rate": 0.938,
+  "dim": 272,
+  "nope": false,
+  "blind": false,
+  "lr": 0.0005
+}

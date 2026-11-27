@@ -1,0 +1,21 @@
+{
+  "regime": "canonical",
+  "seed": 3,
+  "steps": 12000,
+  "depth": 6,
+  "early_stop_step": 7000,
+  "val_acc": 0.7505293806246691,
+  "vision_dropout": 0.0,
+  "use_ground": true,
+  "n_train": 86288,
+  "n_eval_clusters": 2000,
+  "trainable_params": 14078592,
+  "accuracy": 0.7475306122448979,
+  "accuracy_vision_ablated": 0.5065,
+  "grounding_gap": 0.24103061224489797,
+  "flip_rate": 0.33,
+  "dim": 384,
+  "nope": true,
+  "blind": false,
+  "lr": 0.0005
+}

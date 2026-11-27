@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 2
+env: {'NANO_PARA_HELDOUT': '1'}
+cmd: python /home/bsada1/babymedgemma/scripts/train/train.py --regime adversarial --seed 6 --steps 12000 --lr 5e-4 --grounding-token --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/B_heldout/adversarial_s6
+start: 2026-11-22T21:03:48
+end: 2026-11-22T21:44:23
+exit_code: 0
+duration_s: 2435

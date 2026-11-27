@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 6
+env: {}
+cmd: python /home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/train_dose.py --k 16 --seed 2 --steps 12000 --lr 5e-4 --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/C_dose/k16_s2
+start: 2026-11-23T02:48:54
+end: 2026-11-23T03:58:19
+exit_code: 0
+duration_s: 4165

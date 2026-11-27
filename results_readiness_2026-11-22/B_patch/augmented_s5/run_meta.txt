@@ -1,0 +1,8 @@
+commit: d123ce3969bc0484e630027edd432ce65c391df9
+gpu: 2
+env: {}
+cmd: python /home/bsada1/babymedgemma/results_readiness_2026-11-22/drivers/patch_e.py --regime augmented --seed 5 --steps 12000 --max-clusters 60 --out /home/bsada1/babymedgemma/results_readiness_2026-11-22/B_patch/augmented_s5
+start: 2026-11-22T21:44:23
+end: 2026-11-22T22:56:49
+exit_code: 0
+duration_s: 4345

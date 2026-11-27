@@ -1,410 +1,141 @@
-# baby-MedGemma
+# FlipLens (`baby-MedGemma` Probe)
 
-A small, **MedGemma-faithful probe** for causally isolating *where paraphrase
-sensitivity in medical vision-language models originates*. It pairs a frozen
-`google/medsiglip-448` vision encoder with a small **Gemma-3 decoder** (rotary
-position embeddings, RMSNorm, grouped-query attention, prefix-fused image
-tokens), so a mechanism found here transfers to MedGemma-4B, while letting us run
-the one experiment the frozen deployed model cannot support: **varying the
-training-phrasing distribution one factor at a time.**
+A controlled, **MedGemma-faithful** 14.1M-parameter chest radiograph probe for causally
+isolating where **Paraphrase Sensitivity Failure (PSF)** in medical vision-language models
+originates, how it commits in the decoder readout, when binary accuracy hides visual
+grounding, and what single-pass confidence gates can and cannot detect.
 
-- Weights and feature cache: **[huggingface.co/saillab/babymedgemma](https://huggingface.co/saillab/babymedgemma)**
+- Model weights (`v2.0`): **[huggingface.co/saillab/FlipLens](https://huggingface.co/saillab/FlipLens)**
+- Paper & reproducibility repository: **[github.com/thedatasense/FlipLens-paper](https://github.com/thedatasense/FlipLens-paper)**
+- PSF-Med benchmark: **[huggingface.co/datasets/saillab/psf-med](https://huggingface.co/datasets/saillab/psf-med)**
 - Interactive write-up: **[bineshkumar.me/phd-thesis/causality](https://bineshkumar.me/phd-thesis/causality/)**
-- Design document: [`docs/tiny_vlm_psf_isolation.md`](docs/tiny_vlm_psf_isolation.md)
+- Live single-pass flip-detector demo: **[bineshkumar.me/phd-thesis/explorer/#margin-demo](https://bineshkumar.me/phd-thesis/explorer/#margin-demo)**
 
-Companion to the PhD dissertation *Paraphrase Sensitivity in Medical
-Vision-Language Models* (Thrust 3, mechanism and mitigation).
-
-> **Scope.** This is a controlled research probe, **not a general medical VQA
-> model**. It answers binary presence questions about 14 chest findings, using
-> MedGemma's SentencePiece vocabulary pruned to the 141 pieces this corpus needs.
-> It supports a *sufficiency* claim about the cause of paraphrase sensitivity, not
-> proof that the deployed MedGemma-4B has this exact origin. Not a medical device;
+> **Scope.** FlipLens is a controlled research probe, **not a clinical medical VQA model**.
+> It answers binary presence questions across 14 thoracic findings using MedGemma's
+> SentencePiece vocabulary pruned to the 141 pieces in this corpus. Not a medical device;
 > not for clinical use.
-> The experiments below state exactly what it does and does not establish.
 
-## The question
+---
 
-Medical vision-language models often change their yes/no answer when a clinical
-question is rephrased without changing its meaning. On a deployed model you can
-find *where* that flip is decided (layer 16 on MedGemma-4B) and *what* feature
-carries it (a layer-17 register gate), but not *why* it exists, because the
-model's data, architecture, and objective are frozen together. To ask *why*, you
-have to intervene on one of them and read the effect. That is what this probe is
-for.
-
-## The probe
+## Architecture
 
 ```
-chest X-ray ──► MedSigLIP at 896px (frozen, 429M) ──► 4096 patches pooled to 256 tokens
-                                                        │  prepended inline (prefix fusion)
-question (paraphrase) ──► token embeddings ─────────────┤
-                                                        ▼
-                                        Gemma-3 decoder (trained, 14.1M)
-                                        RoPE · RMSNorm · GQA (6 Q / 2 KV) · causal mask
-                                                        ▼
-                                yes / no read from the tied Gemma-3 LM head
+chest X-ray ──► MedSigLIP-448 at 896x896 (frozen, 429M)
+                  ├── 4096 patches avg-pooled to 256 tokens ──┐
+                  └── 1 attention-pooled summary token ───────┼─► inline prefix (257 tokens)
+question (paraphrase) ──► pruned MedGemma SentencePiece ──────┤
+                                                              ▼
+                                     6-layer, 384-wide Gemma-3 decoder (14.1M)
+                                     RoPE · RMSNorm · GQA (6 Q / 2 KV) · GeGLU
+                                                              ▼
+                                  m = z_yes - z_no read from tied Gemma-3 LM head
 ```
 
-Trained on 86,288 per-finding-balanced presence questions from **NIH ChestX-ray14
-and PadChest**, with **MIMIC-CXR and VinDr-CXR held out entirely**, each question
-carrying 48 register-tagged paraphrases. It reaches 74.8% accuracy and, because
-every split is balanced per finding, **exactly 50.0% with the image removed**, so
-all of its skill is visual. It transfers to both unseen hospitals (AUC 0.743 MIMIC,
-0.756 VinDr) above MedSigLIP's own zero-shot 0.734. Two properties make it useful:
+Trained on **86,288 per-finding 50/50 balanced binary questions** from NIH ChestX-ray14
+(83,328) and PadChest-GR (2,960), holding out **MIMIC-CXR** ($n=450$) and **VinDr-CXR**
+($n=5,478$) as unseen hospitals. Because every split is balanced per finding, any
+vision-ablated strategy scores `0.500` by construction, and all accuracy above `0.500` is
+visual.
 
-1. **Language-side by construction.** The encoder returns *identical* features for
-   every paraphrase, so any answer that changes across paraphrases is in the
-   decoder, not the image. Guaranteed by the setup, not measured.
-2. **The origin is a knob.** We can vary the training-phrasing distribution with
-   everything else held fixed, turning a difference in the flip rate into an
-   *identified cause*.
+---
 
-## Fidelity to MedGemma-1.5
+## Headline Results (8-Seed Suites)
 
-The probe follows the MedGemma-1.5 technical report
-([arXiv:2604.05081](https://arxiv.org/pdf/2604.05081)) on every architectural
-choice that decides *how* a paraphrase reaches the answer, and simplifies only the
-axes of scale and training that a controlled causal experiment needs to strip
-away. The first table is why a mechanism found here is expected to transfer; the
-second is why this is a probe and not a deployable model.
+### 1. Zero-shot visual grounding across unseen hospitals (`results_strengthen_2026-11-27/s1_ood_transfer_grid.json`)
 
-**Matched to the deployment stack**
+| Evaluation cohort | $n$ | Released Acc. | 8-seed Acc. | Released AUROC | 8-seed AUROC | 8-seed Flip (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| In-distribution (held-out images) | 15,112 | 0.748 | 0.751 ± 0.003 | 0.827 | 0.829 ± 0.002 | 4.8 ± 1.2 |
+| **MIMIC-CXR (unseen hospital)** | 450 | 0.671 | 0.670 ± 0.014 | **0.743** | **0.738 ± 0.004** | 4.3 ± 1.6 |
+| **VinDr-CXR (unseen hospital)** | 5,478 | 0.686 | 0.674 ± 0.015 | **0.756** | **0.749 ± 0.017** | 6.4 ± 2.0 |
+| VinDr-CXR (ex. pleural thickening) | 5,224 | 0.700 | 0.688 ± 0.016 | **0.769** | **0.763 ± 0.017** | 6.2 ± 1.9 |
+| Vision-ablated floor (all splits) | -- | 0.500 | 0.500 ± 0.000 | 0.500 | 0.500 ± 0.000 | -- |
 
-| Principle | MedGemma-1.5 | baby-Gemma |
-|---|---|---|
-| Vision encoder | MedSigLIP (400M SigLIP), frozen | MedSigLIP-448, frozen |
-| Input resolution | 896 x 896 | 896 x 896 (position embeddings interpolated) |
-| Image tokens per image | 256 (pooled) | 4096 patches average-pooled to 256 |
-| Vision-to-text fusion | soft image tokens projected inline | multilayer-perceptron projector, prepended inline |
-| Decoder family | Gemma-3 | Gemma-3 blocks: RoPE, RMSNorm, grouped-query attention, GeGLU, QK-norm |
-| yes/no readout | generated as text through the LM head | yes/no token logits from the tied LM head |
+### 2. Data provenance & RoPE positional lock-in (`s1`, `s2`, `s3`)
+- Varying only the training-phrasing distribution moves cluster flip rates from **`4.8% ± 1.2%`**
+  (`augmented`) to **`67.1% ± 11.5%`** (`canonical`) and **`88.4% ± 1.6%`** (`adversarial`),
+  and transfers zero-shot to **24 withheld phrasings on unseen hospitals**: `23.9%` vs.
+  `73.1%` vs. `89.4%` on MIMIC-CXR and `27.0%` vs. `80.9%` vs. `91.7%` on VinDr-CXR
+  (Cliff's $|\delta| = 1.00$ everywhere).
+- Decoder depth/width (`3x544`, `12x272`) preserve this ordering, while `NoPE` halves
+  canonical flips (`37.2% ± 3.8%`). Shifting text RoPE `position_ids` by $+1\dots+6$ on the
+  **exact canonical words** flips canonical RoPE on **`42.6%`** of clusters vs. **`5.3%`** at
+  dose $k=1$, explaining why $k=1$ produces a step-function drop (`27.1%`) across unseen
+  syntactic, scope, and specificity templates.
 
-**Intentionally simplified for the experiment**
+### 3. Readout mechanism & disjoint subspace patching (`s4`, `s7`, `scripts/experiments/experiment_e.py`)
+- Using true pre-RMSNorm decoder block hooks across $L_0\text{--}L_5$, question-prefix
+  sufficiency decays (`0.537 -> 0.000`) as answer-position sufficiency climbs
+  (`0.638 -> 1.000`).
+- Fitting a shared rank-$r$ SVD subspace on 50% discovery clusters restores **`92.9%`**
+  ($r=1$) and **`97.7%`** ($r=4$) of flips on the 50% disjoint held-out clusters at $L_4$,
+  while the **0-parameter 1D tied LM-head vector** $w_{\text{yes}} - w_{\text{no}}$ alone
+  restores **`99.0%`--`100.0%`** across $L_3\text{--}L_5$ (corroborated across 8 seeds by
+  TopK SAEs at $|\cos| = 0.724$ and a Jacobian lens).
 
-| Axis | MedGemma-1.5 | baby-Gemma | Why |
-|---|---|---|---|
-| Decoder scale | 4B parameters, pretrained | 14.1M, trained from scratch | so the training-phrasing distribution is a controllable input, not a frozen prior |
-| Training objective | supervised fine-tuning, distillation, reinforcement learning | supervised, validation early-stopped | keeps the only manipulated variable the phrasing distribution |
-| Vocabulary | full Gemma tokenizer (262,144) | **same tokenizer**, pruned to the 141 pieces this corpus uses (0.4% of the parameters) | identical segmentation to MedGemma; unseen words decompose into pieces rather than becoming padding |
-| Local attention | 5:1 local/global sliding window | one window over the whole short sequence | the 257+20 sequence is shorter than any window, so the pattern is inert here |
+### 4. Boundary-shift accuracy failure (`s5`)
+- When thresholds shift under yes-register shortcuts (`57.3%` acc vs. `0.779` AUROC) or NIH
+  clinical disease prevalence priors (`55.0%` acc vs. `0.818` AUROC; `53.9%` at $\pi=0.05$),
+  binary accuracy compresses toward the `0.500` blind floor on FlipLens while per-finding
+  margin AUROC preserves visual discrimination (matching the `0.501/0.522/0.526` acc vs.
+  `0.500/0.502/0.604` AUROC existence proof on the earlier 1,841-question probe).
 
-## The framework: five experiments, A to E
+### 5. Single-pass flip detection vs. shortcut gating (`s6`)
+- Single-pass $|m| \equiv H(\sigma(m))$ detects flips on 24 unseen templates at AUROC
+  **`0.939 / 0.974 / 0.933`** (Val / MIMIC-CXR / VinDr-CXR), outperforming leak-free
+  disjoint $k=5$ vote disagreement (`0.693 / 0.722 / 0.721`), raw spread $\mathrm{SD}_5(m)$
+  (`0.603 / 0.608 / 0.555`), and hidden-state probing (`0.780 / 0.740 / 0.822`).
+- Retaining top-80% $|m|$ cuts `augmented` flips `4.8% -> 0.6%` (`0.3%` 8-donor image
+  invariance), whereas on `adversarial` shortcut models it retains **`41.4%`** 8-donor
+  image-invariant predictions (`38.9% -> 41.4%`).
 
-The five experiments isolate the origin in one line each:
+---
 
-| | Experiment | Question it answers |
-|---|---|---|
-| **A** | Data provenance | Does the *training data* cause the sensitivity? |
-| **B** | Divergence trajectory | *Where* in the network does the disagreement emerge? |
-| **C** | Causal patching | *What* decides the flip, and is it low-rank? |
-| **D** | Architecture | Is it a property of model *depth*? |
-| **E** | Grounding | Is it caused by *weak image grounding*? |
+## Repository Layout
 
-A establishes the cause; B and C localize and confirm the mechanism; D and E rule
-out the two obvious alternatives. A, C and the threshold checks were re-run on the
-scaled model described above; **B, D and E are carried over from the earlier
-1,841-question probe** (retired; its results remain under `results_gemma/` and the
-scripts are in `scripts/legacy/`). Two corroborations (an unsupervised feature and
-a lens) and a zero-shot transfer test close it out. All figures are baby-Gemma
-over 8 seeds (`results_transfer_grid/`).
+| Path | Description |
+|---|---|
+| `src/babygemma/` | Core Gemma-3 probe model, MedSigLIP feature dataset, tokenizer, training & metrics |
+| `scripts/data/` | `build_transfer_index.py` (builds the balanced multi-cohort index from local datasets), MedSigLIP caching |
+| `scripts/train/` | Training drivers for regime grids, held-out template splits, dose-response, and decoder variants |
+| `scripts/experiments/` | Causal subspace patching (`experiment_e.py`), divergence (`experiment_a.py`), TopK SAE (`sae.py`), Jacobian lens (`jlens.py`) |
+| `scripts/analysis/` | Zero-shot hospital transfer (`eval_transfer.py`), threshold sweep, flip detection (`detect.py`), route-flip pilot |
+| `scripts/hf/` | Self-contained HuggingFace `v2.0` wrapper (`modeling_babymedgemma.py`) and exporter (`convert_to_hf.py`) |
+| `results_transfer/` & `results_transfer_grid/` | Released checkpoint evaluation and 8-seed regime grid outputs |
+| `results_readiness_2026-11-22/` | 8-seed held-out template, architecture-variant (`3x544`, `12x272`, `NoPE`), and dose ($k=1..24$) outputs |
+| `results_strengthen_2026-11-27/` | Full `S1`--`S7` strengthening suite JSONs and drivers (`drivers/`) |
 
-### A. The cause: data provenance
+---
 
-**What we did.** Train the same probe under three phrasing regimes that differ
-*only* in the questions it sees: *canonical* (one fixed phrasing), *augmented*
-(every paraphrase), and *adversarial* (register tied to the answer). Because only
-the training-phrasing distribution changes, a difference in the flip rate is an
-identified cause.
+## Quickstart
 
-| Regime | Trained on | Flip rate | Flip rate, **unseen phrasings** |
-|---|---|---|---|
-| Augmented | every paraphrase | **4.8%** | **26.6%** |
-| Canonical | one fixed phrasing | 67.1% | 65.9% |
-| Adversarial | register tied to the answer | 88.4% | 87.4% |
-
-Augmented separates from both narrow regimes at the maximum effect size
-(Mann-Whitney U p = 1.6e-4, Cliff's delta = 1.00, 8 seeds each), and the two narrow
-regimes now separate from each other as well (p = 3.1e-4, delta = 0.97): a phrasing
-shortcut is a **distinct and larger harm** than narrow coverage alone. Accuracy
-follows the same ordering (75.3% / 66.8% / 58.1%), so the shortcut damages diagnosis
-and not only consistency. Text-only accuracy is 50.0-50.3% in every regime.
-
-The second column is the honest one. A model trained on every paraphrase has seen
-the phrasings it is tested on, so part of a low flip rate is familiarity. Training
-on 24 phrasings and scoring **only on the 24 withheld** (6 of each phenomenon per
-side), augmented rises 4.8% -> 26.6% but still flips less than half as often as
-canonical, delta = 1.00 (p = 2.2e-3). **Broad coverage generalises to wording never
-seen in training** -- which is what the mitigation claim actually needs.
-
-**What it proves.** The training-phrasing distribution is *sufficient* to produce
-and to remove paraphrase sensitivity, and broad coverage is the single largest
-lever against it. Correlating register with the answer adds nothing beyond a
-single phrasing, so the reproducible finding is the augmentation lever, not a
-taxonomy of flip types.
-
-### B. Where it emerges: divergence trajectory
-
-Within-cluster representation dispersion couples to the flip from the earliest
-layers (point-biserial near 0.76 at the input for natural flips, 0.88 for adversarial),
-and lexical substitution and scope shifts drive the most disagreement. **The
-disagreement is present early and carried by the wording, not seeded in the
-image.**
-
-### C. The mechanism: causal patching
-
-For a flipped question, transplant the answer position along a single rank-1
-direction (the difference between a phrasing answered one way and one answered the
-other) at one layer at a time. It restores the flipped answer with net recovery
-0.98-1.00 across layers 0 to 4 for adversarial and 0.77 rising to 1.00 for natural
-flips, while a norm-matched random direction (0.00-0.02) and a non-flip-cluster
-control (disruption 0.000-0.006) leave the answer unchanged. This holds for the *naturally occurring* flips of
-the augmented regime (59 per seed), not only the injected adversarial ones (60
-per seed). **The flip is a low-rank, language-side, readout-stage direction,
-decided in the early layers, and not an artifact of the adversarial construction.**
-
-### D. Ruling out architecture
-
-Across decoder depths 2, 4, 6, 8 the flip rate stays within 9.1% to 10.2% at
-constant accuracy. **Depth is not the driver.**
-
-### E. Ruling out weak grounding
-
-Weakening the visual pathway by dropping vision tokens gives a non-monotonic
-flip-rate curve. **Inconclusive; no weak-grounding claim is drawn from it.**
-
-## Corroboration: an unsupervised feature, and a lens
-
-Two independent methods that make different assumptions agree with C.
-
-**A sparse autoencoder (`sae.py`)** factors the residual stream at the answer
-position into a few active features, each a direction; we ask whether any feature
-matches the causal flip direction from C.
-
-![What the sparse autoencoder tests](figures/sae_concept.png)
-
-An unsupervised feature aligns with the causal flip direction at |cosine| 0.74,
-clearly ahead of principal-component analysis at 0.52 and far above a random
-direction's 0.04; a distinct feature predicts flips (point-biserial 0.43). The
-flip axis is unsupervised-recoverable, not an artifact of the supervised
-difference-of-means.
-
-![An unsupervised feature recovers the causal flip axis](figures/sae_alignment.png)
-
-**A Jacobian lens (`jlens.py`)** reads the yes/no margin each layer is disposed to
-produce (the average input-output Jacobian). For two phrasings of one question the
-readouts track together early, then commit to opposite answers.
-
-![What the Jacobian lens shows](figures/jlens_concept.png)
-
-Across paraphrases, flipping clusters diverge about **8.9x** more than stable ones,
-from layer 0, with a divergence-vs-flip correlation of **0.81**. A lens and a
-causal patch, with different assumptions, place the flip in the same early layers.
-
-![The lens splits flipping from stable paraphrases](figures/jlens_divergence.png)
-
-## Why binary accuracy cannot tell a blind model from a seeing one
-
-The probe above scored **0.50 accuracy on unseen NIH radiographs**, which reads as
-total failure. Scoring the same models by the **AUC of their yes/no margin** instead
-shows what accuracy was hiding (16 seeds, balanced 50/50 set):
-
-| model | accuracy | AUC |
-|---|---|---|
-| no grounding token | 0.50 | **0.500** (genuinely blind, 16/16 seeds) |
-| grounding token **shuffled** across images | 0.52 | 0.502 |
-| grounding token, real | 0.53 | **0.604** |
-
-All three score ~0.50 accuracy. Their AUCs are chance, chance, and clearly-not-chance.
-A binary yes/no readout collapses a continuous margin onto one decision threshold per
-finding, and that threshold is learned from the training distribution's prevalence;
-under a distribution shift the whole margin distribution moves and every image lands
-on one side. So the model answers "yes" to all cardiomegaly and "no" to all masses at
-exactly 50% accuracy, while ranking both correctly.
-
-MedSigLIP itself pays this tax: **AUC 0.734 but accuracy 0.681** on the same task.
-**Report AUC.** Accuracy alone cannot detect whether a medical VLM is using the image,
-which is the metric the field mostly uses.
-
-The in-distribution flip-rate results are *not* affected by this. A threshold sweep
-holds the augmented < canonical ordering at every non-degenerate offset, and a
-threshold-free statistic (within-cluster margin dispersion over between-cluster
-dispersion) reproduces it at maximal effect size: augmented 0.023, canonical 0.498,
-adversarial 1.362, Cliff's delta = -1.00 against augmented (p = 1.6e-4).
-
-## Scaling up: a grounded model that transfers (`build_transfer_index.py`)
-
-The probe is deliberately small. Given the diagnosis above, three changes make it
-actually read radiographs: **per-finding answer balancing** (so the question text
-predicts nothing and the only way to reduce loss is to look), the **grounding token**,
-and **scale** (107k questions over 66,546 images from the full ChestX-ray14). Trained
-on NIH + PadChest with **MIMIC and VinDr held out entirely**:
-
-| split | n | accuracy | AUC | text-only floor | flip |
-|---|---|---|---|---|---|
-| in-distribution (held-out images) | 15,112 | 0.748 | 0.827 | **0.500** | 0.061 |
-| **MIMIC (unseen hospital)** | 450 | 0.671 | **0.743** | **0.500** | 0.049 |
-| **VinDr (unseen hospital)** | 5,478 | 0.686 | **0.756** | **0.500** | 0.060 |
-
-Both held-out hospitals exceed MedSigLIP's own zero-shot ceiling (0.734), against the
-small probe's 0.500. The text-only floor is exactly 0.500 everywhere by construction,
-so every point above it is earned from the image: **+24.8 pp of visual skill**, versus
-+19.4 pp for the 88.2%-accurate original whose blind floor was 68.8%.
-
-Scale alone was not the fix. An earlier 10k scale-up was abandoned as "stuck at
-chance" — it was scored by accuracy, and it lacked both the balancing and the
-grounding token. All three were needed.
-
-Per finding, pneumothorax transfers essentially unchanged (0.899 -> 0.903 on VinDr).
-**Pleural thickening inverts on VinDr (AUC 0.332, below chance)**, almost certainly a
-label-definition mismatch between the two datasets, and is not trustworthy.
-
-## The claim, stated exactly
-
-The origin of paraphrase sensitivity is the **training-phrasing distribution**,
-executed as a **low-rank direction in the early language layers** that read a
-fixed visual representation. The fix follows: paraphrase augmentation is the lever
-(67.1% down to 4.8%, and to 26.6% on wording withheld from training), and a
-targeted low-rank edit at those layers is the
-efficient parametric fix, which is why a layers-15-to-19 low-rank adaptation
-reduces flips on the deployed model while full fine-tuning does not.
-
-## What this does NOT prove
-
-- **It is a controlled probe, not the deployed model.** The result is a
-  *sufficiency* claim plus a localization, not proof that MedGemma-4B's paraphrase
-  sensitivity has this exact origin. Its absolute layer index (early, layers 0-4)
-  is not comparable to the deployed model's layer-16 commit; only the qualitative
-  account transfers.
-- **It manipulates adaptation-stage data, not pretraining provenance.**
-- **The paraphrases are a bank of 48 templates across four phenomena,** not free
-  clinician writing. The held-out-phrasing result establishes generalization to
-  unseen *templates*, not to arbitrary unseen language.
-- **Per-finding balancing removes the answer prior by design.** That is what lets
-  a flip be attributed to wording rather than a base rate, but it also makes the
-  probe unrepresentative of deployment, where prevalence is skewed and a model can
-  be right for the wrong reason.
-- **It is a narrow model, not a medical VQA system:** 14 findings, binary
-  questions, loadable and runnable for inspection and reproduction only. Not for
-  clinical use.
-
-## Why it still matters: triangulation
-
-The probe is one leg of a three-method argument that no single method licenses. On
-MedGemma-4B, a lens-free residual patch and the Jacobian lens put the answer
-commit at layer 16, and a GemmaScope sparse autoencoder finds a layer-17 register
-gate (Feature 3818). The probe adds the one thing those cannot: a controlled
-origin. The three agree that the flip is language-side, decided in a narrow
-early-to-middle band, and set by the training-phrasing distribution.
-
-## Layout
-
-An installable package (`pip install -e .`) under `src/babygemma/`, with entry-point
-scripts grouped by role under `scripts/`. The scripts import the package rather than
-their siblings, and resolve data paths through `babygemma.paths`, so nothing depends on
-where a file sits in the tree.
-
-```
-src/babygemma/            the importable library
-  paths.py                repository-root-anchored cache / data / results paths
-  vision.py               frozen MedSigLIP-448 (896px, 4096 -> 256 pooled tokens)
-  data_index.py           the VQA index (NANO_INDEX selects which one)
-  nih.py                  NIH ChestX-ray14 question and label builders
-  dataset.py              the three training regimes + paraphrase clusters
-  tokenizer.py            MedGemma SentencePiece pruned to the corpus
-  templates.py            48-paraphrase bank (meaning-preserving; negation separate)
-  gemma_model.py          BabyGemmaVLM: Gemma-3 decoder + prefix fusion + grounding token
-  encoders.py             MedSigLIP attention-pooled embedding (the grounding token)
-  metrics.py              flip rate, accuracy, grounding gap, dispersion
-  training.py             train_model()
-
-scripts/
-  data/          download_nih, build_transfer_index, build_scaled_index,
-                 precompute_features, precompute_pooled, encode_shard, merge_shards
-  train/         train.py (CLI), run_all_gpus.py (grid scheduler)
-  experiments/   experiment_a (divergence), experiment_e (rank-1 patching), sae, jlens,
-                 flip_threshold_robustness
-  analysis/      eval_transfer, eval_scaled
-  hf/            modeling_babymedgemma.py (self-contained wrapper), convert_to_hf.py
-  run/           shell drivers that chain the above into full runs
-  legacy/        scripts of the retired 1,841-question probe (results under results_gemma/)
-```
-
-Results directories are documented in [`RESULTS.md`](RESULTS.md). Heavy artifacts
-(`**/model.pt`, `cache/`) are on Hugging Face, not in git.
-(`**/model.pt`, `cache/`) are on Hugging Face, not in git.
-
-
-The model checkpoints (`**/model.pt`, ~4 GB) and the MedSigLIP feature cache
-(`cache/medsiglip_feats.pt`, ~3 GB) are on Hugging Face, not in git:
-**[saillab/babymedgemma](https://huggingface.co/saillab/babymedgemma)**.
-
-## Load with transformers
-
-Packaged as a custom `transformers` model, loadable with `trust_remote_code`:
+### Load from HuggingFace (`saillab/FlipLens`)
 
 ```python
-import torch
 from transformers import AutoModel
 from PIL import Image
 
-model = AutoModel.from_pretrained("saillab/babymedgemma", trust_remote_code=True).eval()
-input_ids, ans_pos = model.encode_question("is there pleural effusion?")
+model = AutoModel.from_pretrained("saillab/FlipLens", trust_remote_code=True).eval()
+input_ids, ans_pos = model.encode_questions(["is there cardiomegaly?"])
 vision_features, ground = model.encode_images([Image.open("cxr.png").convert("RGB")])
-logits = model(input_ids=input_ids, vision_features=vision_features,
-               ground=ground, ans_pos=ans_pos).logits
-print(model.config.id2label[int(logits.argmax(-1))])   # "yes" or "no"
+
+out = model.predict_with_margin(
+    input_ids=input_ids, vision_features=vision_features, ground=ground, ans_pos=ans_pos
+)
+print(out["answers"][0], float(out["abs_margin"][0]), float(out["flip_entropy"][0]))
 ```
 
-`encode_images` needs gated access to `google/medsiglip-448`. The model uses MedGemma's
-own SentencePiece tokenizer pruned to 141 pieces, so an unseen word decomposes into
-pieces rather than silently becoming padding.
-
-## Reproduce
+### Reproduce from source
 
 ```bash
-# 0. install the package (editable) + dependencies. Needs gated google/medsiglip-448.
 pip install -e .
-
-# 1. data: download NIH ChestX-ray14, build the transfer index, cache both encodings
-python scripts/data/download_nih.py
-python scripts/data/build_transfer_index.py                    # -> data/index_transfer.json
-python scripts/data/precompute_features.py                     # 896 patch tokens
-python scripts/data/precompute_pooled.py                       # attention-pooled grounding token
-
-# 2. one run (env vars select the index, caches, and tokenizer; see scripts/run/)
-NANO_INDEX=$PWD/data/index_transfer.json NANO_GEMMA_TOK=1 NANO_MAXLEN=20 \
-NANO_FEATS=$PWD/cache/transfer_feats.pt NANO_POOLED=$PWD/cache/transfer_pooled.pt \
-  CUDA_VISIBLE_DEVICES=0 python scripts/train/train.py --regime augmented --seed 0 --grounding-token
-
-# 3. the full provenance grid across 8 GPUs, and the follow-on experiments
-bash scripts/run/run_gridA.sh
-bash scripts/run/run_all_experiments.sh
+# Package and verify HuggingFace v2.0 export against local cache:
+NANO_INDEX=data/index_transfer.json NANO_GEMMA_TOK=1 NANO_MAXLEN=20 \
+  python scripts/hf/convert_to_hf.py
 ```
 
-Each framework letter maps to a grid tag and a result file:
+## License
 
-| Framework | Script | Result file (latest model) |
-|---|---|---|
-| A Data provenance | `run_all_gpus.py` tag B | `results_transfer_grid/B/*/result.json` |
-| A' Held-out phrasing | `run_all_gpus.py` (NANO_PARA_HELDOUT) | `results_transfer_heldout/B/*/result.json` |
-| C Causal patching | `experiment_e.py` | `results_transfer_patch/*/experiment_e.json` |
-| Threshold robustness | `flip_threshold_robustness.py` | `results_transfer_grid/dispersion.json` |
-| Transfer to unseen hospitals | `eval_transfer.py` | `results_transfer/eval_transfer.json` |
-| SAE, Jacobian lens | `sae.py`, `jlens.py` | `results_transfer/{sae,jlens}/*.json` |
-
-The 1,841-question probe's experiments B, D and E, and its NIH diagnosis, are under
-`results_gemma/` with their scripts in `scripts/legacy/`.
-
-## Citation
-
-> Sadanandan, B. (2026). *Paraphrase Sensitivity in Medical Vision-Language
-> Models: Measurement, Mechanisms, Mitigation, and Deployment Safety.*
-> Unpublished doctoral dissertation, University of New Haven.
-
-## License and data
-
-Code is released for research use. The probe is trained on NIH ChestX-ray14 and
-PadChest, with MIMIC-CXR and VinDr-CXR held out entirely for transfer evaluation;
-use of the derived features and checkpoints is subject to those datasets' data-use
-agreements. Not a medical device and not for clinical use.
+Code is released for research use; MedSigLIP and MedGemma components are subject to the
+[Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms).
