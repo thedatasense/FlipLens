@@ -1,4 +1,4 @@
-"""Transformers wrapper for FlipLens (v2.0.0, MedGemma-faithful probe).
+"""Transformers wrapper for FlipLens (v2.1.0, MedGemma-faithful probe).
 
     from transformers import AutoModel
     model = AutoModel.from_pretrained("saillab/FlipLens", trust_remote_code=True).eval()
@@ -15,16 +15,18 @@ Architecture highlights:
     PadChest-GR), pinning the vision-ablated floor at 0.500 and transferring zero-shot
     to MIMIC-CXR and VinDr-CXR.
 
-New in v2.0.0 (100% backward-compatible with v1.0 checkpoints and calls):
+Capabilities in v2.1.0 (100% backward-compatible with v1.0/v2.0 checkpoints and calls):
   * `encode_questions(texts)` for batched tokenization.
   * `predict_with_margin(...)` returning binary predictions alongside signed margin `m`,
     `|m|`, and monotone-equivalent binary predictive entropy `H(sigma(m))` for single-pass
     paraphrase-flip detection.
   * `capture_pre_norm_layers(...)` returning true pre-RMSNorm decoder block outputs
-    `[L0..L5]` for causal activation/subspace patching, plus `readout_direction()` for
-    the 0-parameter tied LM-head vector `w_yes - w_no`.
-  * Optional `output_hidden_states` and `text_pos_offset` in `forward(...)` for causal
-    RoPE position-shift experiments.
+    `[L0..L5]` for causal activation/subspace patching, `patch_layer_subspace(...)` for
+    rank-r / 1D subspace interventions, and `readout_direction()` for the 0-parameter
+    tied LM-head vector `w_yes - w_no`.
+  * `audit_rope_shift(...)` and `text_pos_offset` in `forward(...)` for pure causal RoPE
+    position-shift experiments with zero wording change (shifting rotary angles only while
+    leaving causal/sliding masks untouched).
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ import torch.nn.functional as F
 from transformers import PretrainedConfig, PreTrainedModel
 from transformers.modeling_outputs import SequenceClassifierOutput
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 IMAGE_SIZE = 896        # MedGemma's input resolution
 POOL_TO = 16            # 16x16 = 256 image tokens, MedGemma's budget
@@ -49,7 +51,7 @@ class BabyMedGemmaConfig(PretrainedConfig):
                  n_img=256, vision_dim=1152, max_len=20,
                  use_ground=True, ground_dim=1152,
                  tokenizer_name="google/medgemma-4b-it", tokenizer_hf_ids=None,
-                 yes_id=None, no_id=None, fliplens_version="2.0.0", **kwargs):
+                 yes_id=None, no_id=None, fliplens_version="2.1.0", **kwargs):
         super().__init__(**kwargs)
         self.vocab_size = vocab_size
         self.hidden_size = hidden_size
@@ -125,16 +127,31 @@ class BabyMedGemmaForVQA(PreTrainedModel):
         if ans_pos is None:                      # [ans] token id is 1
             ans_pos = (input_ids == 1).float().argmax(dim=-1)
         embeds = self._build_inputs_embeds(input_ids, vision_features, ground)
+
+        rot_handles = []
         if position_ids is None and text_pos_offset != 0:
-            seq_len = embeds.shape[1]
-            pos = torch.arange(seq_len, device=embeds.device).unsqueeze(0).expand(B, -1).clone()
-            pos[:, self.n_img:] = pos[:, self.n_img:] + int(text_pos_offset)
-            position_ids = pos
-        gemma_out = self.gemma(
-            inputs_embeds=embeds,
-            position_ids=position_ids,
-            output_hidden_states=output_hidden_states,
-        )
+            offset = int(text_pos_offset)
+            start = self.n_img
+
+            def _shift_pre_hook(_mod, args):
+                x, pos = args[0], args[1]
+                p = pos.clone()
+                p = torch.where(p >= start, p + offset, p)
+                return (x, p) + tuple(args[2:])
+
+            rot_handles.append(self.gemma.rotary_emb.register_forward_pre_hook(_shift_pre_hook))
+            if hasattr(self.gemma, "rotary_emb_local"):
+                rot_handles.append(self.gemma.rotary_emb_local.register_forward_pre_hook(_shift_pre_hook))
+        try:
+            gemma_out = self.gemma(
+                inputs_embeds=embeds,
+                position_ids=position_ids,
+                output_hidden_states=output_hidden_states,
+            )
+        finally:
+            for h in rot_handles:
+                h.remove()
+
         hidden = gemma_out.last_hidden_state
         idx = ans_pos.to(hidden.device) + self.n_img
         pooled = hidden[torch.arange(B, device=hidden.device), idx]
@@ -147,7 +164,7 @@ class BabyMedGemmaForVQA(PreTrainedModel):
             hidden_states=gemma_out.hidden_states if output_hidden_states else None,
         )
 
-    # --- mechanistic & single-pass detection helpers (v2.0) ----------------
+    # --- mechanistic & single-pass detection helpers (v2.1) ----------------
     def readout_direction(self, normalize: bool = True) -> torch.Tensor:
         """Return the 0-parameter tied LM-head vector w_yes - w_no in R^{hidden_size}."""
         W = self.gemma.get_input_embeddings().weight
@@ -173,6 +190,75 @@ class BabyMedGemmaForVQA(PreTrainedModel):
             for h in handles:
                 h.remove()
         return out.logits, captured
+
+    @torch.no_grad()
+    def patch_layer_subspace(self, input_ids, vision_features, layer: int, donor_act: torch.Tensor,
+                             basis: torch.Tensor | None = None, positions: str = "ans",
+                             ground=None, ans_pos=None):
+        """Patch pre-RMSNorm residual activations at `layer` from `donor_act` (`[B, N, D]`),
+        either full-vector (`basis=None`) or projected onto orthonormal `basis` (`[r, D]` or `[D]`)."""
+        B = input_ids.shape[0]
+        if ans_pos is None:
+            ans_pos = (input_ids == 1).float().argmax(dim=-1)
+        ans_idx = ans_pos.to(input_ids.device) + self.n_img
+        if basis is not None and basis.ndim == 1:
+            basis = F.normalize(basis, dim=-1).unsqueeze(0)
+
+        def _patch_hook(_mod, _inp, output):
+            hs = output[0] if isinstance(output, tuple) else output
+            d = donor_act.to(hs.device, hs.dtype)
+            mask = torch.zeros(B, hs.shape[1], 1, device=hs.device, dtype=hs.dtype)
+            if positions == "all":
+                mask[:] = 1.0
+            elif positions == "ans":
+                mask[torch.arange(B, device=hs.device), ans_idx] = 1.0
+            elif positions == "prefix":
+                for bi in range(B):
+                    mask[bi, self.n_img : int(ans_idx[bi].item())] = 1.0
+            elif positions == "text":
+                mask[:, self.n_img:] = 1.0
+            else:
+                raise ValueError(f"Unknown positions={positions!r}")
+            if basis is None:
+                rep = d
+            else:
+                U = basis.to(hs.device, hs.dtype)
+                rep = hs + ((d - hs) @ U.T) @ U
+            patched = hs * (1.0 - mask) + rep * mask
+            return (patched,) + tuple(output[1:]) if isinstance(output, tuple) else patched
+
+        handle = self.gemma.layers[layer].register_forward_hook(_patch_hook)
+        try:
+            return self.forward(input_ids=input_ids, vision_features=vision_features,
+                                ground=ground, ans_pos=ans_pos)
+        finally:
+            handle.remove()
+
+    @torch.no_grad()
+    def audit_rope_shift(self, input_ids, vision_features, ground=None, ans_pos=None,
+                         shifts: tuple[int, ...] = (0, 1, 2, 3, 4, 6)):
+        """Pure causal RoPE position-shift intervention (zero wording change)."""
+        base_logits = self.forward(input_ids=input_ids, vision_features=vision_features,
+                                   ground=ground, ans_pos=ans_pos, text_pos_offset=0).logits
+        base_pred = base_logits.argmax(dim=-1)
+        by_shift = {}
+        all_preds = [base_pred]
+        for dp in shifts:
+            lg = base_logits if dp == 0 else self.forward(
+                input_ids=input_ids, vision_features=vision_features,
+                ground=ground, ans_pos=ans_pos, text_pos_offset=int(dp)
+            ).logits
+            pr = lg.argmax(dim=-1)
+            if dp != 0:
+                all_preds.append(pr)
+            by_shift[int(dp)] = {
+                "logits": lg,
+                "margin": lg[:, 1] - lg[:, 0],
+                "flipped_vs_0": pr != base_pred,
+            }
+        stacked = torch.stack(all_preds, dim=0)
+        any_flip = (stacked.max(dim=0).values - stacked.min(dim=0).values) > 0
+        return {"by_shift": by_shift, "any_flip": any_flip}
 
     @torch.no_grad()
     def predict_with_margin(self, input_ids, vision_features, ground=None, ans_pos=None):

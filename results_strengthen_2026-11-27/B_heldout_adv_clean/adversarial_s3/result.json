@@ -1,0 +1,23 @@
+{
+  "regime": "adversarial_heldout_clean",
+  "para_split_train_only": true,
+  "n_train_templates": 24,
+  "n_withheld_templates": 24,
+  "seed": 3,
+  "steps": 12000,
+  "lr": 0.0005,
+  "depth": 6,
+  "dim": 384,
+  "early_stop_step": 9000,
+  "val_acc": 0.5978692429857068,
+  "use_ground": true,
+  "n_train": 86288,
+  "n_eval_clusters": 2000,
+  "trainable_params": 14078592,
+  "accuracy": 0.6035,
+  "accuracy_vision_ablated": 0.50934,
+  "grounding_gap": 0.09416000000000002,
+  "flip_rate": 0.8685,
+  "pairwise_flip_rate": 0.3926633333333333,
+  "wall_seconds": 1679.53
+}

@@ -111,6 +111,8 @@ def make_training_examples(index, regime, seed, balance=True, adv_strength=0.9) 
             for p in chosen_paras:
                 examples.append(Ex(r["image_path"], p["text"], ans, p.get("phenomenon"), cid))
         elif regime == "adversarial":
+            if os.environ.get("NANO_PARA_HELDOUT"):
+                paras = [p for p in paras if p.get("para_split", "train") == "train"]
             want = ADV_YES if ans == "yes" else ADV_NO
             aligned = [p for p in paras if p.get("phenomenon") in want]
             other = [p for p in paras if p.get("phenomenon") not in want]

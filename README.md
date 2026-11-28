@@ -5,7 +5,7 @@ isolating where **Paraphrase Sensitivity Failure (PSF)** in medical vision-langu
 originates, how it commits in the decoder readout, when binary accuracy hides visual
 grounding, and what single-pass confidence gates can and cannot detect.
 
-- Model weights (`v2.0`): **[huggingface.co/saillab/FlipLens](https://huggingface.co/saillab/FlipLens)**
+- Model weights (`v2.1`): **[huggingface.co/saillab/FlipLens](https://huggingface.co/saillab/FlipLens)**
 - Paper & reproducibility repository: **[github.com/thedatasense/FlipLens-paper](https://github.com/thedatasense/FlipLens-paper)**
 - PSF-Med benchmark: **[huggingface.co/datasets/saillab/psf-med](https://huggingface.co/datasets/saillab/psf-med)**
 - Interactive write-up: **[bineshkumar.me/phd-thesis/causality](https://bineshkumar.me/phd-thesis/causality/)**
@@ -40,7 +40,7 @@ visual.
 
 ---
 
-## Headline Results (8-Seed Suites)
+## Headline Results (8-Seed Suites & 4B Transfer)
 
 ### 1. Zero-shot visual grounding across unseen hospitals (`results_strengthen_2026-11-27/s1_ood_transfer_grid.json`)
 
@@ -52,17 +52,30 @@ visual.
 | VinDr-CXR (ex. pleural thickening) | 5,224 | 0.700 | 0.688 ± 0.016 | **0.769** | **0.763 ± 0.017** | 6.2 ± 1.9 |
 | Vision-ablated floor (all splits) | -- | 0.500 | 0.500 ± 0.000 | 0.500 | 0.500 ± 0.000 | -- |
 
-### 2. Data provenance & RoPE positional lock-in (`s1`, `s2`, `s3`)
-- Varying only the training-phrasing distribution moves cluster flip rates from **`4.8% ± 1.2%`**
-  (`augmented`) to **`67.1% ± 11.5%`** (`canonical`) and **`88.4% ± 1.6%`** (`adversarial`),
-  and transfers zero-shot to **24 withheld phrasings on unseen hospitals**: `23.9%` vs.
-  `73.1%` vs. `89.4%` on MIMIC-CXR and `27.0%` vs. `80.9%` vs. `91.7%` on VinDr-CXR
-  (Cliff's $|\delta| = 1.00$ everywhere).
-- Decoder depth/width (`3x544`, `12x272`) preserve this ordering, while `NoPE` halves
-  canonical flips (`37.2% ± 3.8%`). Shifting text RoPE `position_ids` by $+1\dots+6$ on the
-  **exact canonical words** flips canonical RoPE on **`42.6%`** of clusters vs. **`5.3%`** at
-  dose $k=1$, explaining why $k=1$ produces a step-function drop (`27.1%`) across unseen
-  syntactic, scope, and specificity templates.
+### 2. Data provenance, RoPE lock-in, and pretrained `MedGemma-4B` transfer (`s1`, `s3`, `s8`, `s9`)
+- **Double-OOD regime transfer (`s8_adversarial_heldout_clean.json`):** Varying only the
+  training-phrasing distribution moves cluster flip rates from **`4.8% ± 1.2%`** (`augmented`)
+  to **`67.1% ± 11.5%`** (`canonical`) and **`88.4% ± 1.6%`** (`adversarial`), and transfers
+  zero-shot when **all 24 test templates are strictly withheld from training in every regime**:
+  `25.7%` vs. `66.8%` vs. `88.4%` on validation, `23.9%` vs. `73.1%` vs. `89.0%` on
+  MIMIC-CXR, and `27.0%` vs. `80.9%` vs. `93.2%` on VinDr-CXR (Cliff's $|\delta| = 1.00$
+  across all validation pairs and against `augmented` in every hospital).
+- **From-scratch RoPE lock-in (`s3_nope_position_and_dose.json`):** Decoder depth/width
+  (`3x544`, `12x272`) preserve the regime ordering, while `NoPE` halves canonical flips
+  (`37.2% ± 3.8%`). Shifting text RoPE `position_ids` by $+1\dots+6$ on the **exact canonical
+  words** flips canonical RoPE on **`42.6%`** of clusters vs. **`5.3%`** at dose $k=1$,
+  explaining why $k=1$ produces a step-function drop (`27.1%`) across unseen syntactic,
+  scope, and specificity templates.
+- **Pretrained `MedGemma-4B` transfer check (`s9_medgemma4b_rope_check.json`):** Running the
+  identical causal rotary-shift intervention on deployed `google/medgemma-4b-it` ($n=238$
+  patient-disjoint MIMIC-CXR presence questions, 991 pairs) shows that broad text pretraining
+  **permanently inoculates RoPE against positional lock-in** (`≤ 2.1%` cumulative flips across
+  Base `2.1%`, 3-seed single-template Canonical LoRA `0.7%–0.8%`, and Paraphrase-Augmented
+  LoRA `1.3%–1.7%`), whereas **lexical-register sensitivity survives pretraining**:
+  single-template Canonical LoRA leaves query-level flips at **`17.4% ± 0.6%`** (`6.2%`
+  pairwise) on $L_{15\text{--}19}$ and **`15.3% ± 1.8%`** (`5.2%` pairwise) on $L_{0\text{--}33}$
+  (near Base's `19.3% / 8.6%`), while matched Paraphrase-Augmented LoRA halves flips to
+  **`8.1% ± 1.9%`** (`3.6%` pairwise) and **`7.8% ± 1.2%`** (`2.9%` pairwise).
 
 ### 3. Readout mechanism & disjoint subspace patching (`s4`, `s7`, `scripts/experiments/experiment_e.py`)
 - Using true pre-RMSNorm decoder block hooks across $L_0\text{--}L_5$, question-prefix
@@ -96,15 +109,15 @@ visual.
 
 | Path | Description |
 |---|---|
-| `src/babygemma/` | Core Gemma-3 probe model, MedSigLIP feature dataset, tokenizer, training & metrics |
+| `src/babygemma/` | Core Gemma-3 probe model, MedSigLIP feature dataset (with leak-free `NANO_PARA_HELDOUT` across all regimes), tokenizer, training & metrics |
 | `scripts/data/` | `build_transfer_index.py` (builds the balanced multi-cohort index from local datasets), MedSigLIP caching |
 | `scripts/train/` | Training drivers for regime grids, held-out template splits, dose-response, and decoder variants |
 | `scripts/experiments/` | Causal subspace patching (`experiment_e.py`), divergence (`experiment_a.py`), TopK SAE (`sae.py`), Jacobian lens (`jlens.py`) |
 | `scripts/analysis/` | Zero-shot hospital transfer (`eval_transfer.py`), threshold sweep, flip detection (`detect.py`), route-flip pilot |
-| `scripts/hf/` | Self-contained HuggingFace `v2.0` wrapper (`modeling_babymedgemma.py`) and exporter (`convert_to_hf.py`) |
+| `scripts/hf/` | Self-contained HuggingFace `v2.1` wrapper (`modeling_babymedgemma.py`) and exporter (`convert_to_hf.py`) |
 | `results_transfer/` & `results_transfer_grid/` | Released checkpoint evaluation and 8-seed regime grid outputs |
 | `results_readiness_2026-11-22/` | 8-seed held-out template, architecture-variant (`3x544`, `12x272`, `NoPE`), and dose ($k=1..24$) outputs |
-| `results_strengthen_2026-11-27/` | Full `S1`--`S7` strengthening suite JSONs and drivers (`drivers/`) |
+| `results_strengthen_2026-11-27/` | Full `S1`--`S9` strengthening suite JSONs (including clean 8-seed unseen `Adversarial` `s8` and pretrained `MedGemma-4B` RoPE check `s9`) and drivers (`drivers/`) |
 
 ---
 
@@ -124,15 +137,24 @@ out = model.predict_with_margin(
     input_ids=input_ids, vision_features=vision_features, ground=ground, ans_pos=ans_pos
 )
 print(out["answers"][0], float(out["abs_margin"][0]), float(out["flip_entropy"][0]))
+
+# Mechanistic helpers: pre-RMSNorm capture, 1D readout patching, and causal RoPE shift
+logits, pre_layers = model.capture_pre_norm_layers(
+    input_ids=input_ids, vision_features=vision_features, ground=ground, ans_pos=ans_pos
+)
+w_readout = model.readout_direction()
+rope_audit = model.audit_rope_shift(
+    input_ids=input_ids, vision_features=vision_features, ground=ground, ans_pos=ans_pos
+)
 ```
 
 ### Reproduce from source
 
 ```bash
 pip install -e .
-# Package and verify HuggingFace v2.0 export against local cache:
+# Package and verify HuggingFace v2.1 export against local cache:
 NANO_INDEX=data/index_transfer.json NANO_GEMMA_TOK=1 NANO_MAXLEN=20 \
-  python scripts/hf/convert_to_hf.py
+  PYTHONPATH=src python scripts/hf/convert_to_hf.py
 ```
 
 ## License

@@ -49,7 +49,7 @@ def main():
         tokenizer_name="google/medgemma-4b-it",
         tokenizer_hf_ids=[int(i) for i in tok.hf_ids],
         yes_id=tok.stoi["yes"], no_id=tok.stoi["no"],
-        fliplens_version="2.0.0",
+        fliplens_version="2.1.0",
     )
     model = mod.BabyMedGemmaForVQA(cfg)
     state = torch.load(CKPT, map_location="cpu")
@@ -75,7 +75,7 @@ def main():
         "AutoConfig": "modeling_babymedgemma.BabyMedGemmaConfig",
         "AutoModel": "modeling_babymedgemma.BabyMedGemmaForVQA",
     }
-    c["fliplens_version"] = "2.0.0"
+    c["fliplens_version"] = "2.1.0"
     json.dump(c, open(cj, "w"), indent=2, sort_keys=True)
     print(f"[convert] wrote {OUT}: {sorted(os.listdir(OUT))}")
 
@@ -90,7 +90,13 @@ def main():
         out = m(input_ids=ids, vision_features=v, ground=g, ans_pos=ap).logits
         pred_info = m.predict_with_margin(input_ids=ids, vision_features=v, ground=g, ans_pos=ap)
         lg2, pre_layers = m.capture_pre_norm_layers(input_ids=ids, vision_features=v, ground=g, ans_pos=ap)
+        w_rd = m.readout_direction()
+        patched = m.patch_layer_subspace(input_ids=ids, vision_features=v, layer=4,
+                                         donor_act=pre_layers[4], basis=w_rd, ground=g, ans_pos=ap).logits
+        rope_audit = m.audit_rope_shift(input_ids=ids, vision_features=v, ground=g, ans_pos=ap)
         assert torch.allclose(out, lg2, atol=1e-6)
+        assert torch.allclose(out, patched, atol=1e-5)
+        assert torch.allclose(out, rope_audit["by_shift"][0]["logits"], atol=1e-6)
         assert len(pre_layers) == 6 and pre_layers[-1].shape[-1] == 384
     print(f"[convert] reload OK -> version={m.config.fliplens_version} logits={out.tolist()} "
           f"ans={pred_info['answers'][0]} |m|={float(pred_info['abs_margin'][0]):.4f} "

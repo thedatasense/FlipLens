@@ -36,3 +36,8 @@ build/
 
 # JetBrains IDE config
 .idea/
+
+# Heavy MedGemma-4B canonical LoRA adapter weights & cached embeddings (summary JSON tracked)
+results_strengthen_2026-11-27/medgemma_canonical_lora/
+results_strengthen_2026-11-27/s9_ckpt_shards/
+results_strengthen_2026-11-27/logs/
