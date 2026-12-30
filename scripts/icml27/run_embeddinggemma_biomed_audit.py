@@ -52,18 +52,33 @@ def _encode_medsiglip(images: list[Image.Image], texts: list[str], device: str):
     from transformers import AutoModel, AutoProcessor
 
     dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+    assert dtype in (torch.bfloat16, torch.float32)
     proc = AutoProcessor.from_pretrained(MEDSIGLIP_ID)
     mdl = AutoModel.from_pretrained(MEDSIGLIP_ID, torch_dtype=dtype).to(device).eval()
+    p_dtype = next(mdl.parameters()).dtype
+    assert p_dtype in (torch.bfloat16, torch.float32), f"Unexpected dtype {p_dtype}"
+    print(f"[enc-audit] {MEDSIGLIP_ID} loaded with param_dtype={p_dtype}", flush=True)
+    im_chunks, tx_chunks = [], []
+    bs = 32
     with torch.no_grad():
-        im_in = proc(images=images, return_tensors="pt").to(device)
-        if "pixel_values" in im_in:
-            im_in["pixel_values"] = im_in["pixel_values"].to(dtype)
-        im_e = mdl.get_image_features(**im_in).float().cpu().numpy()
+        for lo in range(0, len(images), bs):
+            im_in = proc(images=images[lo : lo + bs], return_tensors="pt").to(device)
+            if "pixel_values" in im_in:
+                im_in["pixel_values"] = im_in["pixel_values"].to(dtype)
+            out_im = mdl.get_image_features(**im_in)
+            if not isinstance(out_im, torch.Tensor):
+                out_im = out_im.pooler_output
+            im_chunks.append(out_im.float().cpu().numpy())
 
-        tx_in = proc(text=texts, padding="max_length", truncation=True, return_tensors="pt").to(device)
-        tx_e = mdl.get_text_features(**tx_in).float().cpu().numpy()
+        for lo in range(0, len(texts), bs):
+            tx_in = proc(text=texts[lo : lo + bs], padding="max_length", truncation=True, return_tensors="pt").to(device)
+            out_tx = mdl.get_text_features(**tx_in)
+            if not isinstance(out_tx, torch.Tensor):
+                out_tx = out_tx.pooler_output
+            tx_chunks.append(out_tx.float().cpu().numpy())
     del mdl
-    return _l2_norm(im_e), _l2_norm(tx_e)
+    torch.cuda.empty_cache()
+    return _l2_norm(np.concatenate(im_chunks, axis=0)), _l2_norm(np.concatenate(tx_chunks, axis=0))
 
 
 def _encode_embeddinggemma(images: list[Image.Image], texts: list[str], device: str):
@@ -71,30 +86,58 @@ def _encode_embeddinggemma(images: list[Image.Image], texts: list[str], device: 
 
     # Per model card: ALWAYS use bfloat16 or float32 (never float16), L2-norm in float32.
     dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+    assert dtype in (torch.bfloat16, torch.float32)
     try:
         from sentence_transformers import SentenceTransformer  # type: ignore
 
-        mdl = SentenceTransformer(EMBGEMMA_ID, device=device, model_kwargs={"torch_dtype": dtype})
+        mdl = SentenceTransformer(
+            EMBGEMMA_ID,
+            device=device,
+            model_kwargs={"dtype": dtype},
+            config_kwargs={"audio_config": None},
+        )
+        p_dtypes = {p.dtype for p in mdl.parameters()}
+        assert p_dtypes <= {torch.bfloat16, torch.float32}, f"Unexpected dtypes {p_dtypes} on {EMBGEMMA_ID}"
+        print(f"[enc-audit] {EMBGEMMA_ID} (SentenceTransformer) loaded with param_dtypes={p_dtypes}", flush=True)
         im_inputs = [{"image": im} for im in images]
-        im_e = mdl.encode(im_inputs, normalize_embeddings=False, convert_to_numpy=True)
-        tx_e = mdl.encode(texts, normalize_embeddings=False, convert_to_numpy=True)
+        im_e = mdl.encode(im_inputs, batch_size=32, normalize_embeddings=False, convert_to_numpy=True)
+        tx_e = mdl.encode(texts, batch_size=32, normalize_embeddings=False, convert_to_numpy=True)
         del mdl
+        torch.cuda.empty_cache()
         return _l2_norm(im_e), _l2_norm(tx_e)
-    except Exception:
+    except Exception as st_err:
         from transformers import AutoModel, AutoProcessor
 
+        print(f"[enc-audit] SentenceTransformer fallback ({type(st_err).__name__}: {st_err}); using AutoModel bf16", flush=True)
         proc = AutoProcessor.from_pretrained(EMBGEMMA_ID)
-        mdl = AutoModel.from_pretrained(EMBGEMMA_ID, torch_dtype=dtype).to(device).eval()
+        mdl = AutoModel.from_pretrained(EMBGEMMA_ID, dtype=dtype).to(device).eval()
+        p_dtypes = {p.dtype for p in mdl.parameters()}
+        assert p_dtypes <= {torch.bfloat16, torch.float32}, f"Unexpected dtypes {p_dtypes} on {EMBGEMMA_ID}"
+        print(f"[enc-audit] {EMBGEMMA_ID} (AutoModel) loaded with param_dtypes={p_dtypes}", flush=True)
+        im_chunks, tx_chunks = [], []
+        bs = 16
         with torch.no_grad():
-            im_in = proc(images=images, return_tensors="pt").to(device)
-            im_out = mdl(**im_in)
-            im_e = (im_out.pooler_output if getattr(im_out, "pooler_output", None) is not None else im_out.last_hidden_state.mean(1)).float().cpu().numpy()
+            for lo in range(0, len(images), bs):
+                batch_ims = images[lo : lo + bs]
+                im_in = proc(text=["<|image|>"] * len(batch_ims), images=[[im] for im in batch_ims], padding=True, return_tensors="pt").to(device)
+                if "pixel_values" in im_in:
+                    im_in["pixel_values"] = im_in["pixel_values"].to(dtype)
+                im_out = mdl(**im_in)
+                if getattr(im_out, "pooler_output", None) is not None:
+                    im_t = im_out.pooler_output
+                else:
+                    mask = im_in["attention_mask"].unsqueeze(-1).float()
+                    im_t = (im_out.last_hidden_state.float() * mask).sum(1) / mask.sum(1).clamp(min=1.0)
+                im_chunks.append(im_t.float().cpu().numpy())
 
-            tx_in = proc(text=texts, padding=True, truncation=True, return_tensors="pt").to(device)
-            tx_out = mdl(**tx_in)
-            tx_e = (tx_out.pooler_output if getattr(tx_out, "pooler_output", None) is not None else tx_out.last_hidden_state.mean(1)).float().cpu().numpy()
+            for lo in range(0, len(texts), bs):
+                tx_in = proc(text=texts[lo : lo + bs], padding=True, truncation=True, return_tensors="pt").to(device)
+                tx_out = mdl(**tx_in)
+                tx_t = tx_out.pooler_output if getattr(tx_out, "pooler_output", None) is not None else tx_out.last_hidden_state.mean(1)
+                tx_chunks.append(tx_t.float().cpu().numpy())
         del mdl
-        return _l2_norm(im_e), _l2_norm(tx_e)
+        torch.cuda.empty_cache()
+        return _l2_norm(np.concatenate(im_chunks, axis=0)), _l2_norm(np.concatenate(tx_chunks, axis=0))
 
 
 def run_encoder_audit(cases: list[dict], encoder_name: str, mode: str, n_bg: int, n_paras: int, device: str) -> dict:

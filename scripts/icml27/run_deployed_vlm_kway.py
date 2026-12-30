@@ -260,13 +260,21 @@ class ShiftableRotary:
                 self.delta_pos = 0
                 self.shift_from_idx = 999999
 
-            def forward(self, x, position_ids):
+            def __getattr__(self, name: str):
+                try:
+                    return super().__getattr__(name)
+                except AttributeError:
+                    if name == "base":
+                        raise
+                    return getattr(super().__getattr__("base"), name)
+
+            def forward(self, x, position_ids, *args, **kwargs):
                 if self.delta_pos != 0:
                     p = position_ids.clone()
                     mask = p >= self.shift_from_idx
                     p = p + (mask.to(p.dtype) * int(self.delta_pos))
-                    return self.base(x, p)
-                return self.base(x, position_ids)
+                    return self.base(x, p, *args, **kwargs)
+                return self.base(x, position_ids, *args, **kwargs)
 
         self.module = _Mod(base_rotary)
 

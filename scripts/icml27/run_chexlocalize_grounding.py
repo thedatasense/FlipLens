@@ -289,11 +289,31 @@ def _paired_stats(lesion_drops: list[float], bg_drops: list[float]) -> dict:
 def eval_fliplens_hf(cases: list[dict], model_id: str, mode: str, n_bg: int, out_path: str) -> dict:
     """Evaluate HuggingFace `saillab/FlipLens` (v2.1) on paired lesion vs. background occlusions."""
     import torch
-    from transformers import AutoModel
+    import torch.nn.functional as F
+    from transformers import AutoModel, AutoProcessor
     from babygemma.templates import paraphrases_for
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    enc_dtype = torch.bfloat16 if device == "cuda" else torch.float32
     model = AutoModel.from_pretrained(model_id, trust_remote_code=True).to(device).eval()
+    ms_proc = AutoProcessor.from_pretrained("google/medsiglip-448")
+    ms_enc = AutoModel.from_pretrained("google/medsiglip-448", torch_dtype=enc_dtype).to(device).eval()
+
+    def _encode_batch(pil_images: list[Image.Image]):
+        big = [im.resize((896, 896)) for im in pil_images]
+        px = ms_proc(images=big, return_tensors="pt", size={"height": 896, "width": 896})["pixel_values"].to(device, enc_dtype)
+        hs = ms_enc.vision_model(pixel_values=px, interpolate_pos_encoding=True).last_hidden_state
+        bsz, n_tok, dim = hs.shape
+        g = int(n_tok ** 0.5)
+        k = max(1, g // 16)
+        grid = hs.float().transpose(1, 2).reshape(bsz, dim, g, g)
+        patch = F.avg_pool2d(grid, k, k).flatten(2).transpose(1, 2)
+        px2 = ms_proc(images=pil_images, return_tensors="pt")["pixel_values"].to(device, enc_dtype)
+        im_feat = ms_enc.get_image_features(pixel_values=px2)
+        if not isinstance(im_feat, torch.Tensor):
+            im_feat = im_feat.pooler_output
+        ground = F.normalize(im_feat.float(), dim=-1)
+        return patch, ground
 
     per_case = []
     lesion_drops, bg_drops, route_flips = [], [], []
@@ -316,8 +336,7 @@ def eval_fliplens_hf(cases: list[dict], model_id: str, mode: str, n_bg: int, out
         imgs_batch = [img, occlude_image(img, lmask, mode)] + [occlude_image(img, bm, mode) for bm in bg_masks]
 
         with torch.no_grad():
-            vf, gnd = model.encode_images(imgs_batch)
-            vf, gnd = vf.to(device), gnd.to(device)
+            vf, gnd = _encode_batch(imgs_batch)
             ids, ap = model.encode_questions(paras)
             ids, ap = ids.to(device), ap.to(device)
 

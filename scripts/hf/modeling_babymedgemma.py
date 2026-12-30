@@ -316,5 +316,8 @@ class BabyMedGemmaForVQA(PreTrainedModel):
         grid = out.float().transpose(1, 2).reshape(B, D, g, g)
         patch = F.avg_pool2d(grid, k, k).flatten(2).transpose(1, 2)      # [B,256,1152]
         px2 = proc(images=pil_images, return_tensors="pt")["pixel_values"].to(device)
-        ground = F.normalize(enc.get_image_features(pixel_values=px2).float(), dim=-1)
+        im_feat = enc.get_image_features(pixel_values=px2)
+        if not isinstance(im_feat, torch.Tensor):
+            im_feat = im_feat.pooler_output
+        ground = F.normalize(im_feat.float(), dim=-1)
         return patch.to(dtype), ground.to(dtype)
