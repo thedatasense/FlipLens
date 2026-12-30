@@ -83,6 +83,40 @@ class TestSyntaxAndNotebooks(unittest.TestCase):
             txt = p.read_text(encoding="utf-8")
             self.assertIsNone(tok_pat.search(txt), f"Possible secret token pattern in {p}")
 
+    def test_late_2026_model_registry_and_cli_flags(self):
+        vlm_src = (ROOT / "scripts" / "icml27" / "run_deployed_vlm_kway.py").read_text(encoding="utf-8")
+        tree = ast.parse(vlm_src)
+        reg = None
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                for tgt in node.targets:
+                    if isinstance(tgt, ast.Name) and tgt.id == "MODEL_REGISTRY":
+                        reg = ast.literal_eval(node.value)
+        expected = {
+            "medgemma-4b",
+            "medgemma-1.5-4b",
+            "medgemma-2-e4b",
+            "qwen2.5-vl-7b",
+            "qwen3-vl-8b",
+            "qwen3.5-4b",
+            "paligemma2-3b",
+        }
+        self.assertEqual(set(reg.keys()), expected)
+        self.assertIn("MODEL_REGISTRY", vlm_src)
+        self.assertIn('"--load-4bit"', vlm_src)
+        self.assertIn('"arch_tag"', vlm_src)
+
+        chex_src = (ROOT / "scripts" / "icml27" / "run_chexlocalize_grounding.py").read_text(encoding="utf-8")
+        self.assertIn('"--load-4bit"', chex_src)
+        for key in expected - {"paligemma2-3b"}:
+            self.assertIn(f'"{key}"', chex_src, f"Missing {key} in run_chexlocalize_grounding.py")
+
+        emb_src = (ROOT / "scripts" / "icml27" / "run_embeddinggemma_biomed_audit.py").read_text(encoding="utf-8")
+        self.assertIn("google/embeddinggemma-biomed", emb_src)
+        self.assertIn("torch.bfloat16", emb_src)
+        self.assertNotIn("torch.float16", emb_src)
+        self.assertNotIn("torch.half", emb_src)
+
 
 class TestTemplatesAndKWayIndex(unittest.TestCase):
     def test_binary_templates_preserved(self):

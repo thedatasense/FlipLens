@@ -12,7 +12,9 @@ EXACT SAME radiograph using radiologist-annotated pathology masks from
 
 Supports:
   - FlipLens (HuggingFace `saillab/FlipLens` or local checkpoints: binary or K-way)
-  - Deployed VLMs (`google/medgemma-4b-it`, `Qwen/Qwen2.5-VL-7B-Instruct`)
+  - Deployed VLMs (`google/medgemma-4b-it`, `google/medgemma-1.5-4b-it`,
+    `google/medgemma-2-E4B-it`, `Qwen/Qwen2.5-VL-7B-Instruct`,
+    `Qwen/Qwen3-VL-8B-Instruct`, `Qwen/Qwen3.5-4B`)
 """
 from __future__ import annotations
 
@@ -381,12 +383,14 @@ def eval_fliplens_hf(cases: list[dict], model_id: str, mode: str, n_bg: int, out
     return res
 
 
-def eval_deployed_vlm_chexloc(cases: list[dict], model_type: str, mode: str, n_bg: int, out_path: str) -> dict:
-    """Evaluate deployed MedGemma-4B or Qwen2.5-VL-7B on paired lesion vs. background occlusions."""
+def eval_deployed_vlm_chexloc(
+    cases: list[dict], model_type: str, mode: str, n_bg: int, out_path: str, load_4bit: bool = False
+) -> dict:
+    """Evaluate deployed MedGemma 1/1.5/2 or Qwen2.5-VL/3-VL/3.5 on paired lesion vs. background occlusions."""
     import torch
     from run_deployed_vlm_kway import _choice_token_ids, _format_inputs, load_vlm
 
-    mdl, proc, mid = load_vlm(model_type)
+    mdl, proc, mid = load_vlm(model_type, load_4bit=load_4bit)
     device = next(mdl.parameters()).device
     no_id, yes_id = _choice_token_ids(proc.tokenizer, ["No", "Yes"])
 
@@ -440,6 +444,7 @@ def eval_deployed_vlm_chexloc(cases: list[dict], model_type: str, mode: str, n_b
     res = {
         "model": mid,
         "model_type": model_type,
+        "load_4bit": load_4bit,
         "occlusion_mode": mode,
         "n_bg_controls": n_bg,
         "all_cases": _paired_stats(lesion_drops, bg_drops),
@@ -457,8 +462,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seg-jsons", nargs="+", required=True)
     ap.add_argument("--img-root", required=True)
-    ap.add_argument("--model-type", choices=["fliplens", "medgemma-4b", "qwen2.5-vl-7b"], default="fliplens")
+    ap.add_argument(
+        "--model-type",
+        choices=[
+            "fliplens",
+            "medgemma-4b",
+            "medgemma-1.5-4b",
+            "medgemma-2-e4b",
+            "qwen2.5-vl-7b",
+            "qwen3-vl-8b",
+            "qwen3.5-4b",
+        ],
+        default="fliplens",
+    )
     ap.add_argument("--model-id", default="saillab/FlipLens")
+    ap.add_argument("--load-4bit", action="store_true", help="4-bit NF4 quant for tighter VRAM")
     ap.add_argument("--mode", choices=["mean", "blur", "zero"], default="mean")
     ap.add_argument("--n-bg", type=int, default=3)
     ap.add_argument("--max-cases", type=int, default=0)
@@ -470,7 +488,7 @@ def main():
     if args.model_type == "fliplens":
         eval_fliplens_hf(cases, args.model_id, args.mode, args.n_bg, args.out)
     else:
-        eval_deployed_vlm_chexloc(cases, args.model_type, args.mode, args.n_bg, args.out)
+        eval_deployed_vlm_chexloc(cases, args.model_type, args.mode, args.n_bg, args.out, load_4bit=args.load_4bit)
 
 
 if __name__ == "__main__":

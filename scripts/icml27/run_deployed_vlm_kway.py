@@ -1,17 +1,22 @@
 """Deployed VLM K-Way & Short-Answer Reliability Audit (Inference-Only, Colab L4).
 
 Supports:
-  - Models: `medgemma-4b` (`google/medgemma-4b-it`),
-            `qwen2.5-vl-7b` (`Qwen/Qwen2.5-VL-7B-Instruct`),
-            `paligemma2-3b` (`google/paligemma2-3b-mix-448`)
+  - Models (MODEL_REGISTRY):
+      * Medical: `medgemma-4b` (`google/medgemma-4b-it`),
+                 `medgemma-1.5-4b` (`google/medgemma-1.5-4b-it`),
+                 `medgemma-2-e4b` (`google/medgemma-2-E4B-it`, Gemma 4 + p-RoPE)
+      * General / Hybrid: `qwen2.5-vl-7b` (`Qwen/Qwen2.5-VL-7B-Instruct`),
+                          `qwen3-vl-8b` (`Qwen/Qwen3-VL-8B-Instruct`),
+                          `qwen3.5-4b` (`Qwen/Qwen3.5-4B`, hybrid Gated DeltaNet),
+                          `paligemma2-3b` (`google/paligemma2-3b-mix-448`)
   - Benchmarks:
       * Medical (from bucket or HF): `med_mcq` (4-way differential MCQ), `med_open` (short answer)
       * General-domain (auto-download from HF): `scienceqa` (`lmms-lab/ScienceQA-IMG`),
         `gqa_mc` (4-way attribute/object MCQ), `gqa_open` (short open-ended), `pope` (`lmms-lab/POPE`)
 
 Audits performed:
-  1. Causal RoPE `position_ids` shift (+0, +1, +2, +3, +4, +6 with zero wording change)
-     for Gemma-3 (`MedGemma-4B` / `PaliGemma-2`) and `Qwen2.5-VL`.
+  1. Causal RoPE/p-RoPE `position_ids` shift (+0, +1, +2, +3, +4, +6 with zero wording change)
+     across Gemma-3, Gemma-4 (local RoPE + global p-RoPE), Qwen2.5-VL/3-VL, and Qwen3.5 hybrid layers.
   2. 1-pass detection vs. k-pass self-consistency / Semantic Entropy:
      - Closed-set MCQ: `top2_margin` (m_12), `predictive_entropy` (H(p)), `max_prob` (p_(1)),
        `margin_prob` vs. disjoint k=5 vote disagreement & semantic entropy + runner-up capture.
@@ -266,29 +271,89 @@ class ShiftableRotary:
         self.module = _Mod(base_rotary)
 
 
+MODEL_REGISTRY = {
+    "medgemma-4b": {
+        "hf_id": "google/medgemma-4b-it",
+        "family": "gemma3",
+        "arch_tag": "Gemma3-SigLIP-RoPE",
+    },
+    "medgemma-1.5-4b": {
+        "hf_id": "google/medgemma-1.5-4b-it",
+        "family": "gemma3",
+        "arch_tag": "Gemma3-SigLIP-RoPE-v1.5",
+    },
+    "medgemma-2-e4b": {
+        "hf_id": "google/medgemma-2-E4B-it",
+        "family": "gemma4",
+        "arch_tag": "Gemma4-NativeVis-pRoPE",
+    },
+    "qwen2.5-vl-7b": {
+        "hf_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+        "family": "qwen_vl",
+        "arch_tag": "Qwen2.5-VL-MRoPE",
+    },
+    "qwen3-vl-8b": {
+        "hf_id": "Qwen/Qwen3-VL-8B-Instruct",
+        "family": "qwen_vl",
+        "arch_tag": "Qwen3-VL-MRoPE",
+    },
+    "qwen3.5-4b": {
+        "hf_id": "Qwen/Qwen3.5-4B",
+        "family": "qwen3_5",
+        "arch_tag": "Qwen3.5-GatedDeltaNet-Hybrid",
+    },
+    "paligemma2-3b": {
+        "hf_id": "google/paligemma2-3b-mix-448",
+        "family": "paligemma",
+        "arch_tag": "PaliGemma2-SigLIP-RoPE",
+    },
+}
+
+
 def install_rope_shift(model, model_key: str) -> list:
+    """Wrap language-model rotary embedding modules (RoPE, local/global RoPE, or
+    Gemma 4 p-RoPE) for pure causal position-index shifting with zero wording change."""
     wrapped = []
-    if model_key in ("medgemma-4b", "paligemma2-3b"):
-        tm = getattr(getattr(model, "model", model), "language_model", getattr(model, "language_model", None))
-        if tm is None:
-            return []
-        for attr in ("rotary_emb", "rotary_emb_local"):
-            if hasattr(tm, attr):
-                cur = getattr(tm, attr)
-                if not hasattr(cur, "delta_pos"):
-                    w = ShiftableRotary(cur).module
-                    setattr(tm, attr, w)
-                    cur = w
-                wrapped.append(cur)
-    elif model_key == "qwen2.5-vl-7b":
-        lm = getattr(getattr(model, "model", model), "language_model", getattr(model, "model", None))
-        if lm is not None and hasattr(lm, "rotary_emb"):
-            cur = lm.rotary_emb
-            if not hasattr(cur, "delta_pos"):
-                w = ShiftableRotary(cur).module
-                lm.rotary_emb = w
-                cur = w
-            wrapped.append(cur)
+    seen_ids = set()
+
+    def _wrap_attr(owner, attr: str):
+        cur = getattr(owner, attr, None)
+        if cur is None or id(cur) in seen_ids:
+            return
+        if not hasattr(cur, "delta_pos"):
+            w = ShiftableRotary(cur).module
+            setattr(owner, attr, w)
+            cur = w
+        seen_ids.add(id(cur))
+        wrapped.append(cur)
+
+    roots = [model]
+    for path in (
+        ("model", "language_model"),
+        ("language_model",),
+        ("model",),
+    ):
+        obj = model
+        for a in path:
+            obj = getattr(obj, a, None)
+            if obj is None:
+                break
+        if obj is not None:
+            roots.append(obj)
+
+    for root in roots:
+        for attr in ("rotary_emb", "rotary_emb_local", "rotary_emb_global"):
+            if hasattr(root, attr):
+                _wrap_attr(root, attr)
+        # Also catch per-layer rotary modules if any exist (e.g. hybrid/p-RoPE variants)
+        layers = getattr(root, "layers", None)
+        if layers is not None and len(layers) > 0:
+            for layer in layers:
+                attn = getattr(layer, "self_attn", None)
+                if attn is not None:
+                    for attr in ("rotary_emb", "rope"):
+                        if hasattr(attn, attr):
+                            _wrap_attr(attn, attr)
     return wrapped
 
 
@@ -298,43 +363,113 @@ def set_rope_shift(rotary_mods: list, delta_pos: int, shift_from_idx: int) -> No
         m.shift_from_idx = int(shift_from_idx)
 
 
-def load_vlm(model_key: str):
+def _load_auto_vlm(hf_id: str, proc_kwargs: dict | None = None, load_4bit: bool = False):
+    import torch
+    from transformers import AutoModelForImageTextToText, AutoProcessor
+
+    proc = AutoProcessor.from_pretrained(hf_id, **(proc_kwargs or {}))
+    kwargs: dict = {"device_map": "auto"}
+    if load_4bit:
+        from transformers import BitsAndBytesConfig
+
+        kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_quant_type="nf4",
+        )
+    else:
+        kwargs["torch_dtype"] = torch.bfloat16
+    try:
+        mdl = AutoModelForImageTextToText.from_pretrained(hf_id, **kwargs).eval()
+    except Exception:
+        # Gemma 4 / MedGemma 2 fallback if AutoModelForMultimodalLM is exposed
+        from transformers import AutoModelForMultimodalLM  # type: ignore
+
+        mdl = AutoModelForMultimodalLM.from_pretrained(hf_id, **kwargs).eval()
+    return mdl, proc, hf_id
+
+
+def load_vlm(model_key: str, load_4bit: bool = False):
     import torch
     from transformers import AutoProcessor
 
-    if model_key == "medgemma-4b":
-        from transformers import AutoModelForImageTextToText
+    if model_key not in MODEL_REGISTRY:
+        raise ValueError(f"Unknown model key {model_key!r}; choose from {sorted(MODEL_REGISTRY)}")
+    meta = MODEL_REGISTRY[model_key]
+    hf_id = meta["hf_id"]
+    fam = meta["family"]
 
-        mid = "google/medgemma-4b-it"
-        proc = AutoProcessor.from_pretrained(mid)
-        mdl = AutoModelForImageTextToText.from_pretrained(mid, torch_dtype=torch.bfloat16, device_map="auto").eval()
-        return mdl, proc, mid
-    if model_key == "qwen2.5-vl-7b":
-        from transformers import Qwen2_5_VLForConditionalGeneration
+    if fam in ("gemma3", "gemma4"):
+        return _load_auto_vlm(hf_id, load_4bit=load_4bit)
 
-        mid = "Qwen/Qwen2.5-VL-7B-Instruct"
-        proc = AutoProcessor.from_pretrained(mid, min_pixels=256 * 28 * 28, max_pixels=512 * 28 * 28)
-        mdl = Qwen2_5_VLForConditionalGeneration.from_pretrained(mid, torch_dtype=torch.bfloat16, device_map="auto").eval()
-        return mdl, proc, mid
-    if model_key == "paligemma2-3b":
+    if fam == "qwen_vl":
+        proc_kw = {"min_pixels": 256 * 28 * 28, "max_pixels": 512 * 28 * 28}
+        if load_4bit:
+            return _load_auto_vlm(hf_id, proc_kwargs=proc_kw, load_4bit=True)
+        try:
+            if model_key == "qwen3-vl-8b":
+                from transformers import Qwen3VLForConditionalGeneration
+
+                proc = AutoProcessor.from_pretrained(hf_id, **proc_kw)
+                mdl = Qwen3VLForConditionalGeneration.from_pretrained(
+                    hf_id, torch_dtype=torch.bfloat16, device_map="auto"
+                ).eval()
+                return mdl, proc, hf_id
+            from transformers import Qwen2_5_VLForConditionalGeneration
+
+            proc = AutoProcessor.from_pretrained(hf_id, **proc_kw)
+            mdl = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+                hf_id, torch_dtype=torch.bfloat16, device_map="auto"
+            ).eval()
+            return mdl, proc, hf_id
+        except Exception:
+            return _load_auto_vlm(hf_id, proc_kwargs=proc_kw, load_4bit=load_4bit)
+
+    if fam == "qwen3_5":
+        return _load_auto_vlm(
+            hf_id,
+            proc_kwargs={"min_pixels": 256 * 28 * 28, "max_pixels": 512 * 28 * 28},
+            load_4bit=load_4bit,
+        )
+
+    if fam == "paligemma":
+        if load_4bit:
+            return _load_auto_vlm(hf_id, load_4bit=True)
         from transformers import PaliGemmaForConditionalGeneration
 
-        mid = "google/paligemma2-3b-mix-448"
-        proc = AutoProcessor.from_pretrained(mid)
-        mdl = PaliGemmaForConditionalGeneration.from_pretrained(mid, torch_dtype=torch.bfloat16, device_map="auto").eval()
-        return mdl, proc, mid
+        proc = AutoProcessor.from_pretrained(hf_id)
+        mdl = PaliGemmaForConditionalGeneration.from_pretrained(
+            hf_id, torch_dtype=torch.bfloat16, device_map="auto"
+        ).eval()
+        return mdl, proc, hf_id
+
     raise ValueError(model_key)
 
 
 def _format_inputs(model_key: str, proc, img: Image.Image, prompt: str, device):
-    if model_key == "medgemma-4b":
-        text = f"<start_of_image>{prompt}"
-        return proc(text=text, images=img, return_tensors="pt").to(device)
-    if model_key == "paligemma2-3b":
+    fam = MODEL_REGISTRY[model_key]["family"]
+    if fam == "gemma3":
+        return proc(text=f"<start_of_image>{prompt}", images=img, return_tensors="pt").to(device)
+    if fam == "gemma4":
+        msgs = [{"role": "user", "content": [{"type": "image", "image": img}, {"type": "text", "text": prompt}]}]
+        try:
+            txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+            return proc(text=[txt], images=[img], return_tensors="pt").to(device)
+        except Exception:
+            return proc(text=f"<start_of_image>{prompt}", images=img, return_tensors="pt").to(device)
+    if fam == "paligemma":
         return proc(text=f"<image>{prompt}", images=img, return_tensors="pt").to(device)
-    if model_key == "qwen2.5-vl-7b":
+    if fam in ("qwen_vl", "qwen3_5"):
         msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
-        txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        kw = {"tokenize": False, "add_generation_prompt": True}
+        if fam == "qwen3_5":
+            # Disable default <think> block so the very next token is the answer logit
+            kw["enable_thinking"] = False
+        try:
+            txt = proc.apply_chat_template(msgs, **kw)
+        except TypeError:
+            kw.pop("enable_thinking", None)
+            txt = proc.apply_chat_template(msgs, **kw)
         return proc(text=[txt], images=[img], return_tensors="pt").to(device)
     raise ValueError(model_key)
 
@@ -360,10 +495,11 @@ def run_audit(args):
     if not items:
         raise SystemExit("No benchmark items loaded.")
 
-    mdl, proc, mid = load_vlm(args.model)
+    mdl, proc, mid = load_vlm(args.model, load_4bit=args.load_4bit)
     device = next(mdl.parameters()).device
     rotary_mods = install_rope_shift(mdl, args.model)
-    print(f"[vlm] loaded {mid} on {device} (rope_wrapped={len(rotary_mods)})", flush=True)
+    print(f"[vlm] loaded {mid} ({MODEL_REGISTRY[args.model]['arch_tag']}) on {device} "
+          f"(rope_wrapped={len(rotary_mods)}, 4bit={args.load_4bit})", flush=True)
 
     rng = random.Random(args.seed)
     all_pil = [it["image_pil"] if "image_pil" in it else Image.open(it["image_path"]).convert("RGB") for it in items]
@@ -487,6 +623,9 @@ def run_audit(args):
 
     result = {
         "model": mid,
+        "model_key": args.model,
+        "arch_tag": MODEL_REGISTRY[args.model]["arch_tag"],
+        "load_4bit": bool(args.load_4bit),
         "benchmark": args.benchmark,
         "kind": kind,
         "n": len(items),
@@ -527,7 +666,8 @@ def run_audit(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=["medgemma-4b", "qwen2.5-vl-7b", "paligemma2-3b"], required=True)
+    ap.add_argument("--model", choices=sorted(MODEL_REGISTRY.keys()), required=True)
+    ap.add_argument("--load-4bit", action="store_true", help="4-bit NF4 quant for tighter VRAM")
     ap.add_argument("--benchmark", choices=["med_mcq", "med_open", "scienceqa", "gqa_mc", "gqa_open", "pope"], required=True)
     ap.add_argument("--n-samples", type=int, default=300)
     ap.add_argument("--n-paras", type=int, default=12)
