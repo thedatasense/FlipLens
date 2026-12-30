@@ -34,9 +34,33 @@ ANSWER_STOI = {"no": 0, "yes": 1}
 ADV_YES = {"lexical_substitution", "specificity_modulation"}
 ADV_NO = {"scope_quantification", "syntactic_restructuring"}
 
+PHEN_4 = [
+    "lexical_substitution",
+    "syntactic_restructuring",
+    "scope_quantification",
+    "specificity_modulation",
+]
+
 _WORD = re.compile(r"[a-z0-9]+")
 _FEATS = None   # cache singleton
 _POOLED = None  # MedSigLIP attention-pooled embedding (the grounding token)
+
+
+def _attach_basename_index(cache: dict) -> dict:
+    """Add lazy basename lookup fallback so server paths resolve on Colab."""
+    if "by_basename" not in cache:
+        cache["by_basename"] = {os.path.basename(p): i for p, i in cache["index"].items()}
+    return cache
+
+
+def lookup_cache_idx(cache: dict, image_path: str):
+    idx = cache["index"].get(image_path)
+    if idx is not None:
+        return idx
+    by_base = cache.get("by_basename")
+    if by_base is not None:
+        return by_base.get(os.path.basename(image_path))
+    return None
 
 
 def load_feature_cache(path=None):
@@ -44,7 +68,9 @@ def load_feature_cache(path=None):
     if _FEATS is None:
         path = path or os.environ.get("NANO_FEATS") or os.path.join(CACHE, "medsiglip_feats.pt")
         d = torch.load(path, map_location="cpu")
-        _FEATS = {"index": {p: i for i, p in enumerate(d["paths"])}, "feats": d["feats"]}
+        _FEATS = _attach_basename_index(
+            {"index": {p: i for i, p in enumerate(d["paths"])}, "feats": d["feats"]}
+        )
     return _FEATS
 
 
@@ -56,7 +82,9 @@ def load_pooled_cache(path=None):
         if not os.path.exists(path):
             return None
         d = torch.load(path, map_location="cpu")
-        _POOLED = {"index": {p: i for i, p in enumerate(d["paths"])}, "pooled": d["pooled"]}
+        _POOLED = _attach_basename_index(
+            {"index": {p: i for i, p in enumerate(d["paths"])}, "pooled": d["pooled"]}
+        )
     return _POOLED
 
 
@@ -64,11 +92,15 @@ def tokenize_words(text: str) -> list[str]:
     return _WORD.findall(text.lower())
 
 
-def build_tokenizer(index=None, max_len=None):
+def build_tokenizer(index=None, max_len=None, answer_words=("no", "yes")):
     """MedGemma's SentencePiece tokenizer, pruned to the pieces this corpus uses."""
     from babygemma.tokenizer import build_gemma_tokenizer
     index = index or build_index()
-    return build_gemma_tokenizer(index, max_len=max_len or int(os.environ.get("NANO_MAXLEN", "20")))
+    return build_gemma_tokenizer(
+        index,
+        max_len=max_len or int(os.environ.get("NANO_MAXLEN", "20")),
+        answer_words=answer_words,
+    )
 
 
 @dataclass
@@ -81,19 +113,42 @@ class Ex:
 
 
 def _balance(examples: list[Ex], rng: random.Random) -> list[Ex]:
-    by = {"yes": [e for e in examples if e.answer == "yes"],
-          "no": [e for e in examples if e.answer == "no"]}
-    n = min(len(by["yes"]), len(by["no"]))
+    """Balance uniformly across all answer classes present (1/K blind floor)."""
+    if not examples:
+        return examples
+    by: dict[str, list[Ex]] = {}
+    for e in examples:
+        by.setdefault(e.answer, []).append(e)
+    if len(by) < 2:
+        return examples
+    n = min(len(v) for v in by.values())
     if n == 0:
         return examples
-    keep = rng.sample(by["yes"], n) + rng.sample(by["no"], n)
+    keep: list[Ex] = []
+    for k in sorted(by):
+        keep.extend(rng.sample(by[k], n))
     rng.shuffle(keep)
     return keep
 
 
-def make_training_examples(index, regime, seed, balance=True, adv_strength=0.9) -> list[Ex]:
+def _default_adv_map(classes: list[str]) -> dict[str, set[str]]:
+    """Map each sorted class i to PHEN_4[i % 4] for K-way phrasing shortcuts."""
+    return {c: {PHEN_4[i % len(PHEN_4)]} for i, c in enumerate(sorted(classes))}
+
+
+def make_training_examples(index, regime, seed, balance=True, adv_strength=0.9,
+                           adv_map: dict[str, set[str]] | None = None) -> list[Ex]:
     rng = random.Random(seed)
     train = [r for r in index if r["split"] == "train"]
+    classes = sorted({r["answer"] for r in train})
+    is_binary = set(classes).issubset({"yes", "no"})
+    resolved_adv_map = adv_map
+    if resolved_adv_map is None:
+        if is_binary:
+            resolved_adv_map = {"yes": ADV_YES, "no": ADV_NO}
+        else:
+            resolved_adv_map = _default_adv_map(classes)
+
     examples: list[Ex] = []
     for cid, r in enumerate(train):
         ans = r["answer"]
@@ -113,7 +168,7 @@ def make_training_examples(index, regime, seed, balance=True, adv_strength=0.9) 
         elif regime == "adversarial":
             if os.environ.get("NANO_PARA_HELDOUT"):
                 paras = [p for p in paras if p.get("para_split", "train") == "train"]
-            want = ADV_YES if ans == "yes" else ADV_NO
+            want = resolved_adv_map.get(ans, set())
             aligned = [p for p in paras if p.get("phenomenon") in want]
             other = [p for p in paras if p.get("phenomenon") not in want]
             pool = paras if not aligned else (
@@ -145,24 +200,27 @@ def make_eval_clusters(index, split="test", max_clusters=None) -> list[Ex]:
 
 
 class NanoDataset(Dataset):
-    def __init__(self, examples: list[Ex], tok, feats=None, pooled=None):
+    def __init__(self, examples: list[Ex], tok, feats=None, pooled=None,
+                 answer_stoi: dict[str, int] | None = None):
         self.examples = examples
         self.tok = tok
-        self.fc = feats or load_feature_cache()
+        self.fc = _attach_basename_index(feats) if feats is not None else load_feature_cache()
         # the grounding token: MedSigLIP's attention-pooled embedding, if cached
-        self.pc = pooled if pooled is not None else load_pooled_cache()
+        pc = pooled if pooled is not None else load_pooled_cache()
+        self.pc = _attach_basename_index(pc) if pc is not None else None
         self.ground_dim = self.pc["pooled"].shape[1] if self.pc else 1
+        self.answer_stoi = dict(answer_stoi) if answer_stoi is not None else dict(ANSWER_STOI)
 
     def __len__(self):
         return len(self.examples)
 
     def __getitem__(self, i):
         e = self.examples[i]
-        fidx = self.fc["index"].get(e.image_path)
+        fidx = lookup_cache_idx(self.fc, e.image_path)
         feat = self.fc["feats"][fidx].float() if fidx is not None else \
             torch.zeros(256, 1152)
         if self.pc:
-            gidx = self.pc["index"].get(e.image_path)
+            gidx = lookup_cache_idx(self.pc, e.image_path)
             ground = self.pc["pooled"][gidx].float() if gidx is not None else \
                 torch.zeros(self.ground_dim)
         else:
@@ -173,7 +231,7 @@ class NanoDataset(Dataset):
             "ground": ground,
             "tokens": torch.tensor(ids, dtype=torch.long),
             "ans_pos": ans_pos,
-            "answer": ANSWER_STOI[e.answer],
+            "answer": self.answer_stoi[e.answer],
             "cluster_id": e.cluster_id,
             "phenomenon": e.phenomenon or "original",
         }

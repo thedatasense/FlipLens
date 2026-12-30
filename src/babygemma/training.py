@@ -44,12 +44,20 @@ def _apply_vision_dropout(vision, p, gen):
 
 def train_model(regime="augmented", seed=0, steps=1500, batch_size=128, lr=3e-4,
                 depth=6, dim=384, vision_dropout=0.0, use_ground=False,
-                device=None, verbose=True):
+                device=None, verbose=True, answer_words: list[str] | None = None):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     set_seed(seed)
 
     index = build_index()
-    tok = build_tokenizer(index)
+    if answer_words is None:
+        uniq = sorted({str(r["answer"]) for r in index})
+        resolved_answers = ["no", "yes"] if set(uniq).issubset({"no", "yes"}) else uniq
+    else:
+        resolved_answers = list(answer_words)
+    answer_stoi = {w: i for i, w in enumerate(resolved_answers)}
+
+    tok = build_tokenizer(index, answer_words=tuple(resolved_answers))
+    class_ids = [tok.stoi[w] for w in resolved_answers]
     feats = load_feature_cache()
     pc = load_pooled_cache() if use_ground else None
     if use_ground and pc is None:
@@ -59,21 +67,23 @@ def train_model(regime="augmented", seed=0, steps=1500, batch_size=128, lr=3e-4,
     # the tokenizer's max_len, so take max_len from the tokenizer, not the default
     model = BabyGemmaVLM(vocab_size=len(tok), dim=dim, depth=depth,
                          max_len=getattr(tok, "max_len", 32),
-                         yes_id=tok.stoi["yes"], no_id=tok.stoi["no"],
+                         yes_id=class_ids[-1], no_id=class_ids[0],
+                         class_ids=class_ids,
                          use_ground=use_ground,
                          ground_dim=pc["pooled"].shape[1] if pc else 1152).to(device)
     if verbose:
-        print(f"[train] trainable params={n_params(model):,} vocab={len(tok)} device={device}")
+        print(f"[train] trainable params={n_params(model):,} vocab={len(tok)} "
+              f"K={len(class_ids)} device={device}")
 
     val_rows = [r for r in index if r["split"] == "val"]
     val_ex = [Ex(r["image_path"], r["question"], r["answer"], "original", i)
               for i, r in enumerate(val_rows)]
-    val_ds = NanoDataset(val_ex, tok, feats)
+    val_ds = NanoDataset(val_ex, tok, feats, pooled=pc, answer_stoi=answer_stoi)
 
     train_ex = make_training_examples(index, regime, seed=seed)
     eval_ex = make_eval_clusters(index, split=os.environ.get("NANO_EVAL_SPLIT", "test"))
-    train_ds = NanoDataset(train_ex, tok, feats)
-    eval_ds = NanoDataset(eval_ex, tok, feats)
+    train_ds = NanoDataset(train_ex, tok, feats, pooled=pc, answer_stoi=answer_stoi)
+    eval_ds = NanoDataset(eval_ex, tok, feats, pooled=pc, answer_stoi=answer_stoi)
 
     loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, collate_fn=collate,
                         drop_last=True, num_workers=2, pin_memory=True, persistent_workers=True)
@@ -128,13 +138,14 @@ def train_model(regime="augmented", seed=0, steps=1500, batch_size=128, lr=3e-4,
         "regime": regime, "seed": seed, "steps": steps, "depth": depth,
         "early_stop_step": best_step, "val_acc": best_acc,
         "vision_dropout": vision_dropout, "use_ground": use_ground,
+        "num_classes": len(class_ids), "answer_words": resolved_answers,
         "n_train": len(train_ex), "n_eval_clusters": len(set(clusters)),
         "trainable_params": n_params(model),
         "accuracy": acc, "accuracy_vision_ablated": acc_ni, "grounding_gap": acc - acc_ni,
         "flip_rate": Mx.flip_rate(preds, clusters),
     }
     if verbose:
-        print(f"[train] acc={acc:.3f} vision_ablated={acc_ni:.3f} gap={acc-acc_ni:.3f} "
-              f"flip={result['flip_rate']:.3f}")
+        print(f"[train] K={len(class_ids)} acc={acc:.3f} vision_ablated={acc_ni:.3f} "
+              f"gap={acc-acc_ni:.3f} flip={result['flip_rate']:.3f}")
     return {"model": model, "tok": tok, "eval_ds": eval_ds, "index": index,
             "result": result, "device": device}

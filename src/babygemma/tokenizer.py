@@ -35,11 +35,22 @@ class GemmaTokenizer:
         used = set()
         for s in set(corpus):
             used.update(self.hf(s, add_special_tokens=False)["input_ids"])
-        # the answer pieces must exist for the tied-LM-head readout
+        # the answer pieces must exist and be distinct for the tied-LM-head readout
+        self.answer_words = tuple(answer_words)
         self.answer_ids_hf = {}
-        for w in answer_words:
+        seen_ans_hf: dict[int, str] = {}
+        for w in self.answer_words:
             ids = self.hf(w, add_special_tokens=False)["input_ids"]
-            self.answer_ids_hf[w] = ids[-1]
+            if not ids:
+                raise ValueError(f"Answer word {w!r} tokenized to an empty sequence")
+            final_id = int(ids[-1])
+            if final_id in seen_ans_hf:
+                raise ValueError(
+                    f"Answer token collision: {w!r} and {seen_ans_hf[final_id]!r} "
+                    f"both end with HF token id {final_id}"
+                )
+            seen_ans_hf[final_id] = w
+            self.answer_ids_hf[w] = final_id
             used.update(ids)
 
         self.hf_ids = sorted(used)
@@ -48,9 +59,9 @@ class GemmaTokenizer:
         self._hf2c = {h: i + 2 for i, h in enumerate(self.hf_ids)}
         self.itos = [PAD, ANS] + [self.hf.convert_ids_to_tokens(h) for h in self.hf_ids]
 
-        # stoi is keyed by piece string, plus plain "yes"/"no" for the readout
+        # stoi is keyed by piece string, plus plain answer labels for the readout
         self.stoi = {t: i for i, t in enumerate(self.itos)}
-        for w in answer_words:
+        for w in self.answer_words:
             self.stoi[w] = self._hf2c[self.answer_ids_hf[w]]
 
         # The bank is a few hundred distinct strings instantiated over millions of
@@ -79,12 +90,15 @@ class GemmaTokenizer:
         return sum(1 for i in h if i in self._hf2c) / max(1, len(h))
 
 
-def build_gemma_tokenizer(index=None, max_len=48) -> GemmaTokenizer:
+def build_gemma_tokenizer(index=None, max_len=48, answer_words=("no", "yes")) -> GemmaTokenizer:
     from babygemma.data_index import build_index
     index = index or build_index()
+    if answer_words is None:
+        uniq = sorted({str(r["answer"]) for r in index})
+        answer_words = ("no", "yes") if set(uniq).issubset({"no", "yes"}) else tuple(uniq)
     corpus = set()
     for r in index:
         corpus.add(r["question"])
         corpus.update(p["text"] for p in r["paraphrases"])
         corpus.update(p["text"] for p in r.get("operator_variants", []))
-    return GemmaTokenizer(sorted(corpus), max_len=max_len)
+    return GemmaTokenizer(sorted(corpus), max_len=max_len, answer_words=tuple(answer_words))
