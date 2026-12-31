@@ -1,0 +1,53 @@
+{
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "model_key": "qwen3-vl-8b",
+  "arch_tag": "Qwen3-VL-MRoPE",
+  "load_4bit": false,
+  "benchmark": "pope",
+  "kind": "mcq",
+  "n": 300,
+  "n_paras": 12,
+  "acc_orig": 0.8366666666666667,
+  "flip_rate": 0.3433333333333333,
+  "swap_invariance_rate": 0.4633333333333333,
+  "rope_shift_any_flip_rate": 0.0,
+  "detect_flip": {
+    "neg_top2_margin_1pass": {
+      "auroc": 0.5841752501108866,
+      "auprc": 0.48379857557273476,
+      "fpr95": 1.0
+    },
+    "pred_entropy_1pass": {
+      "auroc": 0.5841752501108866,
+      "auprc": 0.48379857557273476,
+      "fpr95": 1.0
+    },
+    "neg_max_prob_1pass": {
+      "auroc": 0.5841752501108866,
+      "auprc": 0.48379857557273476,
+      "fpr95": 1.0
+    },
+    "neg_margin_prob_1pass": {
+      "auroc": 0.5841752501108866,
+      "auprc": 0.48379857557273476,
+      "fpr95": 1.0
+    },
+    "k5_vote_disagree": {
+      "auroc": 0.616504854368932,
+      "auprc": 0.4963430420711974,
+      "fpr95": 1.0
+    },
+    "k5_semantic_entropy": {
+      "auroc": 0.616504854368932,
+      "auprc": 0.4963430420711974,
+      "fpr95": 1.0
+    }
+  },
+  "elapsed_sec": 546.9713890552521,
+  "runner_up_capture": {
+    "runner_up_capture": 1.0,
+    "n_flipped_clusters": 105,
+    "n_flipped_items": 199,
+    "n_captured": 199
+  }
+}

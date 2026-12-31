@@ -1,0 +1,53 @@
+{
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "model_key": "qwen3-vl-8b",
+  "arch_tag": "Qwen3-VL-MRoPE",
+  "load_4bit": false,
+  "benchmark": "gqa_mc",
+  "kind": "mcq",
+  "n": 300,
+  "n_paras": 12,
+  "acc_orig": 0.95,
+  "flip_rate": 0.08,
+  "swap_invariance_rate": 0.6333333333333333,
+  "rope_shift_any_flip_rate": 0.0,
+  "detect_flip": {
+    "neg_top2_margin_1pass": {
+      "auroc": 0.9712409420289855,
+      "auprc": 0.7313175143605031,
+      "fpr95": 0.09420289855072464
+    },
+    "pred_entropy_1pass": {
+      "auroc": 0.9693538647342995,
+      "auprc": 0.6829743507747845,
+      "fpr95": 0.10869565217391304
+    },
+    "neg_max_prob_1pass": {
+      "auroc": 0.9704106280193237,
+      "auprc": 0.7166562510540144,
+      "fpr95": 0.10869565217391304
+    },
+    "neg_margin_prob_1pass": {
+      "auroc": 0.9711654589371981,
+      "auprc": 0.7352395938129462,
+      "fpr95": 0.10144927536231885
+    },
+    "k5_vote_disagree": {
+      "auroc": 0.8125,
+      "auprc": 0.655,
+      "fpr95": 1.0
+    },
+    "k5_semantic_entropy": {
+      "auroc": 0.8125,
+      "auprc": 0.655,
+      "fpr95": 1.0
+    }
+  },
+  "elapsed_sec": 536.4108338356018,
+  "runner_up_capture": {
+    "runner_up_capture": 0.918918918918919,
+    "n_flipped_clusters": 24,
+    "n_flipped_items": 74,
+    "n_captured": 68
+  }
+}
