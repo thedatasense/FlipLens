@@ -1,0 +1,47 @@
+{
+  "model": "google/medgemma-1.5-4b-it",
+  "model_key": "medgemma-1.5-4b",
+  "arch_tag": "Gemma3-SigLIP-RoPE-v1.5",
+  "load_4bit": false,
+  "benchmark": "med_open",
+  "kind": "open",
+  "n": 200,
+  "n_paras": 12,
+  "acc_orig": 0.725,
+  "flip_rate": 1.0,
+  "swap_invariance_rate": NaN,
+  "rope_shift_any_flip_rate": NaN,
+  "detect_flip": {
+    "neg_top2_margin_1pass": {
+      "auroc": NaN,
+      "auprc": NaN,
+      "fpr95": NaN
+    },
+    "pred_entropy_1pass": {
+      "auroc": NaN,
+      "auprc": NaN,
+      "fpr95": NaN
+    },
+    "neg_max_prob_1pass": {
+      "auroc": NaN,
+      "auprc": NaN,
+      "fpr95": NaN
+    },
+    "neg_margin_prob_1pass": {
+      "auroc": NaN,
+      "auprc": NaN,
+      "fpr95": NaN
+    },
+    "k5_vote_disagree": {
+      "auroc": NaN,
+      "auprc": NaN,
+      "fpr95": NaN
+    },
+    "k5_semantic_entropy": {
+      "auroc": NaN,
+      "auprc": NaN,
+      "fpr95": NaN
+    }
+  },
+  "elapsed_sec": 1530.752217054367
+}

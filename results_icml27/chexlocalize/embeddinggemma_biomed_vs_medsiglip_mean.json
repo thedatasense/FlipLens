@@ -1,0 +1,44 @@
+{
+  "medsiglip-448": {
+    "encoder": "google/medsiglip-448",
+    "occlusion_mode": "mean",
+    "n_cases": 64,
+    "n_paras": 12,
+    "lesion_vs_bg": {
+      "n": 64,
+      "mean_drop_lesion": -0.013430545579467434,
+      "std_drop_lesion": 0.061739308880117395,
+      "mean_drop_bg": -0.011488011153232947,
+      "std_drop_bg": 0.029939428208636532,
+      "mean_paired_diff": -0.001942534426234488,
+      "frac_lesion_gt_bg": 0.4375,
+      "lesion_selectivity_ratio": -1.1689905597914012,
+      "cohens_d": -0.032039118384180235,
+      "wilcoxon_p_greater": 0.7219017719029139
+    },
+    "mean_paraphrase_cos_dist": 0.07268681772984564,
+    "mean_orig_img_sim_sd_across_paras": 0.020405087459948845,
+    "elapsed_sec": 260.4643852710724
+  },
+  "embeddinggemma-biomed": {
+    "encoder": "google/embeddinggemma-biomed",
+    "occlusion_mode": "mean",
+    "n_cases": 64,
+    "n_paras": 12,
+    "lesion_vs_bg": {
+      "n": 64,
+      "mean_drop_lesion": 0.0023086145520210266,
+      "std_drop_lesion": 0.01301683912084078,
+      "mean_drop_bg": -0.0015762578696012497,
+      "std_drop_bg": 0.005479077448930884,
+      "mean_paired_diff": 0.0038848724216222763,
+      "frac_lesion_gt_bg": 0.5625,
+      "lesion_selectivity_ratio": 1.4636887198443163,
+      "cohens_d": 0.3140821416510373,
+      "wilcoxon_p_greater": 0.012107867265992195
+    },
+    "mean_paraphrase_cos_dist": 0.060935418878216296,
+    "mean_orig_img_sim_sd_across_paras": 0.013369450309255626,
+    "elapsed_sec": 260.04352021217346
+  }
+}

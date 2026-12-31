@@ -1,0 +1,953 @@
+{
+  "model": "google/medgemma-1.5-4b-it",
+  "model_type": "medgemma-1.5-4b",
+  "load_4bit": false,
+  "occlusion_mode": "mean",
+  "n_bg_controls": 3,
+  "all_cases": {
+    "n": 92,
+    "mean_drop_lesion": 1.095788043478261,
+    "std_drop_lesion": 2.0098583245593518,
+    "mean_drop_bg": -0.002038043478260855,
+    "std_drop_bg": 0.8669394766816754,
+    "mean_paired_diff": 1.0978260869565215,
+    "frac_lesion_gt_bg": 0.7282608695652174,
+    "lesion_selectivity_ratio": 537.4029809373573,
+    "cohens_d": 0.6155666172154969,
+    "wilcoxon_p_greater": 3.2075244855800724e-08
+  },
+  "high_conf_abs_m_ge_1": {
+    "n": 89,
+    "mean_drop_lesion": 1.199438202247191,
+    "std_drop_lesion": 1.8597122116989462,
+    "mean_drop_bg": 0.044007490636704144,
+    "std_drop_bg": 0.7651396897905296,
+    "mean_paired_diff": 1.155430711610487,
+    "frac_lesion_gt_bg": 0.7415730337078652,
+    "lesion_selectivity_ratio": 27.254699829374076,
+    "cohens_d": 0.6550021661479056,
+    "wilcoxon_p_greater": 7.280894224764764e-09
+  },
+  "per_case": [
+    {
+      "image_key": "patient64982_study1_view2_lateral",
+      "finding": "Pneumothorax",
+      "lesion_area_frac": 0.10935848897222064,
+      "m_orig": 4.0,
+      "m_lesion": 3.8125,
+      "m_bg_mean": 3.1875,
+      "drop_lesion": 0.1875,
+      "drop_bg": 0.8125
+    },
+    {
+      "image_key": "patient65082_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.16929092693752135,
+      "m_orig": 1.4375,
+      "m_lesion": -2.4375,
+      "m_bg_mean": 1.9375,
+      "drop_lesion": 3.875,
+      "drop_bg": -0.5
+    },
+    {
+      "image_key": "patient65020_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.14503395390565305,
+      "m_orig": 5.6875,
+      "m_lesion": 3.625,
+      "m_bg_mean": 4.041666666666667,
+      "drop_lesion": 2.0625,
+      "drop_bg": 1.645833333333333
+    },
+    {
+      "image_key": "patient64676_study1_view2_lateral",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.0767212723024639,
+      "m_orig": 5.25,
+      "m_lesion": 5.375,
+      "m_bg_mean": 5.166666666666667,
+      "drop_lesion": -0.125,
+      "drop_bg": 0.08333333333333304
+    },
+    {
+      "image_key": "patient65196_study1_view1_frontal",
+      "finding": "Pneumothorax",
+      "lesion_area_frac": 0.031936027654489586,
+      "m_orig": 3.9375,
+      "m_lesion": 3.8125,
+      "m_bg_mean": 3.6875,
+      "drop_lesion": 0.125,
+      "drop_bg": 0.25
+    },
+    {
+      "image_key": "patient64683_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.07261046441374311,
+      "m_orig": 6.125,
+      "m_lesion": 5.5625,
+      "m_bg_mean": 5.916666666666667,
+      "drop_lesion": 0.5625,
+      "drop_bg": 0.20833333333333304
+    },
+    {
+      "image_key": "patient64640_study1_view2_lateral",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.10298965395308003,
+      "m_orig": 4.25,
+      "m_lesion": 4.5,
+      "m_bg_mean": 3.9791666666666665,
+      "drop_lesion": -0.25,
+      "drop_bg": 0.2708333333333335
+    },
+    {
+      "image_key": "patient64873_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.21814947812515242,
+      "m_orig": -0.875,
+      "m_lesion": 4.9375,
+      "m_bg_mean": 2.875,
+      "drop_lesion": -5.8125,
+      "drop_bg": -3.75
+    },
+    {
+      "image_key": "patient65052_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.01977195410427742,
+      "m_orig": 5.1875,
+      "m_lesion": 5.4375,
+      "m_bg_mean": 5.166666666666667,
+      "drop_lesion": -0.25,
+      "drop_bg": 0.020833333333333037
+    },
+    {
+      "image_key": "patient64983_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.10514528361703165,
+      "m_orig": -0.9375,
+      "m_lesion": 1.5625,
+      "m_bg_mean": 0.375,
+      "drop_lesion": -2.5,
+      "drop_bg": -1.3125
+    },
+    {
+      "image_key": "patient65030_study1_view1_frontal",
+      "finding": "Edema",
+      "lesion_area_frac": 0.08154264010144857,
+      "m_orig": -0.3125,
+      "m_lesion": -2.6875,
+      "m_bg_mean": -1.2708333333333333,
+      "drop_lesion": 2.375,
+      "drop_bg": 0.9583333333333333
+    },
+    {
+      "image_key": "patient64787_study1_view2_lateral",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.15624267800661093,
+      "m_orig": 1.375,
+      "m_lesion": -0.5,
+      "m_bg_mean": 2.2083333333333335,
+      "drop_lesion": 1.875,
+      "drop_bg": -0.8333333333333335
+    },
+    {
+      "image_key": "patient64636_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.03405340072184558,
+      "m_orig": 4.1875,
+      "m_lesion": 4.375,
+      "m_bg_mean": 4.145833333333333,
+      "drop_lesion": -0.1875,
+      "drop_bg": 0.04166666666666696
+    },
+    {
+      "image_key": "patient64907_study1_view2_lateral",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.13468762701739484,
+      "m_orig": -1.625,
+      "m_lesion": -1.9375,
+      "m_bg_mean": 0.3958333333333333,
+      "drop_lesion": 0.3125,
+      "drop_bg": -2.0208333333333335
+    },
+    {
+      "image_key": "patient65159_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.10998070404331073,
+      "m_orig": 6.4375,
+      "m_lesion": 1.1875,
+      "m_bg_mean": 6.354166666666667,
+      "drop_lesion": 5.25,
+      "drop_bg": 0.08333333333333304
+    },
+    {
+      "image_key": "patient65122_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.17223546554162805,
+      "m_orig": 7.0,
+      "m_lesion": 5.3125,
+      "m_bg_mean": 6.854166666666667,
+      "drop_lesion": 1.6875,
+      "drop_bg": 0.14583333333333304
+    },
+    {
+      "image_key": "patient64771_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.06752152124079402,
+      "m_orig": -2.25,
+      "m_lesion": -3.8125,
+      "m_bg_mean": -0.8958333333333334,
+      "drop_lesion": 1.5625,
+      "drop_bg": -1.3541666666666665
+    },
+    {
+      "image_key": "patient64849_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.15780521145186227,
+      "m_orig": 3.6875,
+      "m_lesion": 5.8125,
+      "m_bg_mean": 4.229166666666667,
+      "drop_lesion": -2.125,
+      "drop_bg": -0.541666666666667
+    },
+    {
+      "image_key": "patient64635_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.10589614293053327,
+      "m_orig": 6.3125,
+      "m_lesion": 5.1875,
+      "m_bg_mean": 6.479166666666667,
+      "drop_lesion": 1.125,
+      "drop_bg": -0.16666666666666696
+    },
+    {
+      "image_key": "patient65022_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.04454866361020338,
+      "m_orig": 3.6875,
+      "m_lesion": 1.1875,
+      "m_bg_mean": 3.6041666666666665,
+      "drop_lesion": 2.5,
+      "drop_bg": 0.08333333333333348
+    },
+    {
+      "image_key": "patient64999_study1_view2_lateral",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.08122835682583036,
+      "m_orig": 5.4375,
+      "m_lesion": 4.0625,
+      "m_bg_mean": 5.208333333333333,
+      "drop_lesion": 1.375,
+      "drop_bg": 0.22916666666666696
+    },
+    {
+      "image_key": "patient64827_study1_view2_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.058562066254608545,
+      "m_orig": 4.25,
+      "m_lesion": 2.875,
+      "m_bg_mean": 4.625,
+      "drop_lesion": 1.375,
+      "drop_bg": -0.375
+    },
+    {
+      "image_key": "patient65198_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.1773289274740282,
+      "m_orig": 6.9375,
+      "m_lesion": 6.25,
+      "m_bg_mean": 6.395833333333333,
+      "drop_lesion": 0.6875,
+      "drop_bg": 0.541666666666667
+    },
+    {
+      "image_key": "patient65102_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.26052132614739304,
+      "m_orig": 5.3125,
+      "m_lesion": 0.375,
+      "m_bg_mean": 5.979166666666667,
+      "drop_lesion": 4.9375,
+      "drop_bg": -0.666666666666667
+    },
+    {
+      "image_key": "patient65048_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.27900749280593085,
+      "m_orig": 6.5625,
+      "m_lesion": 5.4375,
+      "m_bg_mean": 6.916666666666667,
+      "drop_lesion": 1.125,
+      "drop_bg": -0.35416666666666696
+    },
+    {
+      "image_key": "patient64635_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.07145254078538492,
+      "m_orig": 3.625,
+      "m_lesion": 3.0,
+      "m_bg_mean": 3.2916666666666665,
+      "drop_lesion": 0.625,
+      "drop_bg": 0.3333333333333335
+    },
+    {
+      "image_key": "patient65094_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.03100546781024459,
+      "m_orig": 5.5,
+      "m_lesion": 5.0625,
+      "m_bg_mean": 5.458333333333333,
+      "drop_lesion": 0.4375,
+      "drop_bg": 0.04166666666666696
+    },
+    {
+      "image_key": "patient65073_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.016581110081451494,
+      "m_orig": 5.0,
+      "m_lesion": 4.75,
+      "m_bg_mean": 5.020833333333333,
+      "drop_lesion": 0.25,
+      "drop_bg": -0.020833333333333037
+    },
+    {
+      "image_key": "patient64767_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.1528046200556016,
+      "m_orig": 4.9375,
+      "m_lesion": 3.8125,
+      "m_bg_mean": 4.3125,
+      "drop_lesion": 1.125,
+      "drop_bg": 0.625
+    },
+    {
+      "image_key": "patient64725_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.05167871774862215,
+      "m_orig": 2.6875,
+      "m_lesion": 3.1875,
+      "m_bg_mean": 2.1458333333333335,
+      "drop_lesion": -0.5,
+      "drop_bg": 0.5416666666666665
+    },
+    {
+      "image_key": "patient64722_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.05410321050577964,
+      "m_orig": 6.0625,
+      "m_lesion": 6.25,
+      "m_bg_mean": 5.833333333333333,
+      "drop_lesion": -0.1875,
+      "drop_bg": 0.22916666666666696
+    },
+    {
+      "image_key": "patient64572_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.12500234209589478,
+      "m_orig": 4.375,
+      "m_lesion": 5.375,
+      "m_bg_mean": 3.875,
+      "drop_lesion": -1.0,
+      "drop_bg": 0.5
+    },
+    {
+      "image_key": "patient65150_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.037108898697751545,
+      "m_orig": 5.5,
+      "m_lesion": 5.6875,
+      "m_bg_mean": 5.520833333333333,
+      "drop_lesion": -0.1875,
+      "drop_bg": -0.020833333333333037
+    },
+    {
+      "image_key": "patient64982_study1_view2_lateral",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.12383586603226895,
+      "m_orig": 5.1875,
+      "m_lesion": 4.6875,
+      "m_bg_mean": 4.979166666666667,
+      "drop_lesion": 0.5,
+      "drop_bg": 0.20833333333333304
+    },
+    {
+      "image_key": "patient64633_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.1313770615377587,
+      "m_orig": 5.8125,
+      "m_lesion": 5.875,
+      "m_bg_mean": 5.833333333333333,
+      "drop_lesion": -0.0625,
+      "drop_bg": -0.020833333333333037
+    },
+    {
+      "image_key": "patient64669_study1_view1_frontal",
+      "finding": "Edema",
+      "lesion_area_frac": 0.11655657098961128,
+      "m_orig": 4.125,
+      "m_lesion": -1.1875,
+      "m_bg_mean": 3.5833333333333335,
+      "drop_lesion": 5.3125,
+      "drop_bg": 0.5416666666666665
+    },
+    {
+      "image_key": "patient64687_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.16715468687349638,
+      "m_orig": 6.0,
+      "m_lesion": 3.9375,
+      "m_bg_mean": 6.4375,
+      "drop_lesion": 2.0625,
+      "drop_bg": -0.4375
+    },
+    {
+      "image_key": "patient64622_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.14467395015363604,
+      "m_orig": 6.1875,
+      "m_lesion": 5.6875,
+      "m_bg_mean": 6.104166666666667,
+      "drop_lesion": 0.5,
+      "drop_bg": 0.08333333333333304
+    },
+    {
+      "image_key": "patient65042_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.23625414573477052,
+      "m_orig": -3.375,
+      "m_lesion": -2.125,
+      "m_bg_mean": -0.375,
+      "drop_lesion": -1.25,
+      "drop_bg": -3.0
+    },
+    {
+      "image_key": "patient65175_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.10024767716919475,
+      "m_orig": 2.25,
+      "m_lesion": 2.0625,
+      "m_bg_mean": 1.3125,
+      "drop_lesion": 0.1875,
+      "drop_bg": 0.9375
+    },
+    {
+      "image_key": "patient64899_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.13761004487148223,
+      "m_orig": 6.4375,
+      "m_lesion": 2.0,
+      "m_bg_mean": 6.291666666666667,
+      "drop_lesion": 4.4375,
+      "drop_bg": 0.14583333333333304
+    },
+    {
+      "image_key": "patient64763_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.0548478502494036,
+      "m_orig": 4.625,
+      "m_lesion": 2.625,
+      "m_bg_mean": 4.4375,
+      "drop_lesion": 2.0,
+      "drop_bg": 0.1875
+    },
+    {
+      "image_key": "patient64927_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.024080012681071062,
+      "m_orig": 6.125,
+      "m_lesion": 6.0,
+      "m_bg_mean": 5.9375,
+      "drop_lesion": 0.125,
+      "drop_bg": 0.1875
+    },
+    {
+      "image_key": "patient65191_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.06771219455689412,
+      "m_orig": 5.5625,
+      "m_lesion": 5.125,
+      "m_bg_mean": 5.416666666666667,
+      "drop_lesion": 0.4375,
+      "drop_bg": 0.14583333333333304
+    },
+    {
+      "image_key": "patient64623_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.018249768326586355,
+      "m_orig": 5.75,
+      "m_lesion": 5.3125,
+      "m_bg_mean": 5.375,
+      "drop_lesion": 0.4375,
+      "drop_bg": 0.375
+    },
+    {
+      "image_key": "patient64655_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.008260833780422376,
+      "m_orig": 6.0,
+      "m_lesion": 6.0,
+      "m_bg_mean": 5.875,
+      "drop_lesion": 0.0,
+      "drop_bg": 0.125
+    },
+    {
+      "image_key": "patient64998_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.015702769252669523,
+      "m_orig": 5.25,
+      "m_lesion": 5.375,
+      "m_bg_mean": 4.6875,
+      "drop_lesion": -0.125,
+      "drop_bg": 0.5625
+    },
+    {
+      "image_key": "patient65085_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.099556162512803,
+      "m_orig": 4.5625,
+      "m_lesion": 1.6875,
+      "m_bg_mean": 4.458333333333333,
+      "drop_lesion": 2.875,
+      "drop_bg": 0.10416666666666696
+    },
+    {
+      "image_key": "patient64770_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.1405466578061747,
+      "m_orig": 7.3125,
+      "m_lesion": 5.3125,
+      "m_bg_mean": 7.3125,
+      "drop_lesion": 2.0,
+      "drop_bg": 0.0
+    },
+    {
+      "image_key": "patient64555_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.07449357408089223,
+      "m_orig": 4.25,
+      "m_lesion": 4.75,
+      "m_bg_mean": 4.708333333333333,
+      "drop_lesion": -0.5,
+      "drop_bg": -0.45833333333333304
+    },
+    {
+      "image_key": "patient64795_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.061863280782732746,
+      "m_orig": 5.5625,
+      "m_lesion": 5.4375,
+      "m_bg_mean": 5.520833333333333,
+      "drop_lesion": 0.125,
+      "drop_bg": 0.04166666666666696
+    },
+    {
+      "image_key": "patient64657_study1_view1_frontal",
+      "finding": "Consolidation",
+      "lesion_area_frac": 0.14440386772667416,
+      "m_orig": 4.3125,
+      "m_lesion": 3.125,
+      "m_bg_mean": 3.4583333333333335,
+      "drop_lesion": 1.1875,
+      "drop_bg": 0.8541666666666665
+    },
+    {
+      "image_key": "patient65197_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.14230187606505612,
+      "m_orig": 4.4375,
+      "m_lesion": -0.0625,
+      "m_bg_mean": 5.75,
+      "drop_lesion": 4.5,
+      "drop_bg": -1.3125
+    },
+    {
+      "image_key": "patient65130_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.14684969882456225,
+      "m_orig": 5.8125,
+      "m_lesion": 4.9375,
+      "m_bg_mean": 5.6875,
+      "drop_lesion": 0.875,
+      "drop_bg": 0.125
+    },
+    {
+      "image_key": "patient65104_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.014454287177486222,
+      "m_orig": 5.0625,
+      "m_lesion": 5.3125,
+      "m_bg_mean": 5.125,
+      "drop_lesion": -0.25,
+      "drop_bg": -0.0625
+    },
+    {
+      "image_key": "patient64659_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.0011301699751255915,
+      "m_orig": 5.375,
+      "m_lesion": 5.1875,
+      "m_bg_mean": 5.395833333333333,
+      "drop_lesion": 0.1875,
+      "drop_bg": -0.020833333333333037
+    },
+    {
+      "image_key": "patient64899_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.18303236111788518,
+      "m_orig": 6.4375,
+      "m_lesion": 5.8125,
+      "m_bg_mean": 6.020833333333333,
+      "drop_lesion": 0.625,
+      "drop_bg": 0.41666666666666696
+    },
+    {
+      "image_key": "patient64564_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.05919194751987514,
+      "m_orig": 5.3125,
+      "m_lesion": 4.9375,
+      "m_bg_mean": 5.083333333333333,
+      "drop_lesion": 0.375,
+      "drop_bg": 0.22916666666666696
+    },
+    {
+      "image_key": "patient65045_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.08456780715017315,
+      "m_orig": 6.25,
+      "m_lesion": 4.875,
+      "m_bg_mean": 6.041666666666667,
+      "drop_lesion": 1.375,
+      "drop_bg": 0.20833333333333304
+    },
+    {
+      "image_key": "patient64935_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.18741540872067503,
+      "m_orig": 5.25,
+      "m_lesion": -0.9375,
+      "m_bg_mean": 4.041666666666667,
+      "drop_lesion": 6.1875,
+      "drop_bg": 1.208333333333333
+    },
+    {
+      "image_key": "patient64643_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.13945306784373018,
+      "m_orig": 6.5625,
+      "m_lesion": 4.625,
+      "m_bg_mean": 6.25,
+      "drop_lesion": 1.9375,
+      "drop_bg": 0.3125
+    },
+    {
+      "image_key": "patient64827_study1_view2_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.18152759705053134,
+      "m_orig": 3.6875,
+      "m_lesion": 5.6875,
+      "m_bg_mean": 4.333333333333333,
+      "drop_lesion": -2.0,
+      "drop_bg": -0.645833333333333
+    },
+    {
+      "image_key": "patient64944_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.04093135760620397,
+      "m_orig": 5.5625,
+      "m_lesion": 5.4375,
+      "m_bg_mean": 5.708333333333333,
+      "drop_lesion": 0.125,
+      "drop_bg": -0.14583333333333304
+    },
+    {
+      "image_key": "patient64970_study1_view2_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.19040836733080987,
+      "m_orig": 6.0625,
+      "m_lesion": 3.625,
+      "m_bg_mean": 6.166666666666667,
+      "drop_lesion": 2.4375,
+      "drop_bg": -0.10416666666666696
+    },
+    {
+      "image_key": "patient65094_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.024203400661587812,
+      "m_orig": 4.875,
+      "m_lesion": 4.0,
+      "m_bg_mean": 5.041666666666667,
+      "drop_lesion": 0.875,
+      "drop_bg": -0.16666666666666696
+    },
+    {
+      "image_key": "patient64699_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.04697178461688534,
+      "m_orig": 1.1875,
+      "m_lesion": -0.5,
+      "m_bg_mean": 1.3333333333333333,
+      "drop_lesion": 1.6875,
+      "drop_bg": -0.14583333333333326
+    },
+    {
+      "image_key": "patient64657_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.17653727503292202,
+      "m_orig": 6.0625,
+      "m_lesion": 5.5625,
+      "m_bg_mean": 5.9375,
+      "drop_lesion": 0.5,
+      "drop_bg": 0.125
+    },
+    {
+      "image_key": "patient64552_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.20127481344193532,
+      "m_orig": 7.625,
+      "m_lesion": 0.5625,
+      "m_bg_mean": 7.270833333333333,
+      "drop_lesion": 7.0625,
+      "drop_bg": 0.35416666666666696
+    },
+    {
+      "image_key": "patient65173_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.1540712244459863,
+      "m_orig": 6.125,
+      "m_lesion": 4.875,
+      "m_bg_mean": 6.020833333333333,
+      "drop_lesion": 1.25,
+      "drop_bg": 0.10416666666666696
+    },
+    {
+      "image_key": "patient64917_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.2147062320148271,
+      "m_orig": 6.375,
+      "m_lesion": 5.25,
+      "m_bg_mean": 6.020833333333333,
+      "drop_lesion": 1.125,
+      "drop_bg": 0.35416666666666696
+    },
+    {
+      "image_key": "patient65068_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.12816996293225383,
+      "m_orig": 4.0,
+      "m_lesion": -1.5,
+      "m_bg_mean": 2.1875,
+      "drop_lesion": 5.5,
+      "drop_bg": 1.8125
+    },
+    {
+      "image_key": "patient64896_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.12933381700238988,
+      "m_orig": 6.375,
+      "m_lesion": 6.0625,
+      "m_bg_mean": 6.145833333333333,
+      "drop_lesion": 0.3125,
+      "drop_bg": 0.22916666666666696
+    },
+    {
+      "image_key": "patient64779_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.10160647222357704,
+      "m_orig": 5.0,
+      "m_lesion": 4.3125,
+      "m_bg_mean": 4.625,
+      "drop_lesion": 0.6875,
+      "drop_bg": 0.375
+    },
+    {
+      "image_key": "patient64620_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.08070084255962542,
+      "m_orig": 5.875,
+      "m_lesion": 5.75,
+      "m_bg_mean": 5.645833333333333,
+      "drop_lesion": 0.125,
+      "drop_bg": 0.22916666666666696
+    },
+    {
+      "image_key": "patient65107_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.02335146076183973,
+      "m_orig": 3.25,
+      "m_lesion": 2.625,
+      "m_bg_mean": 3.1041666666666665,
+      "drop_lesion": 0.625,
+      "drop_bg": 0.14583333333333348
+    },
+    {
+      "image_key": "patient64815_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.13791272971567267,
+      "m_orig": 3.8125,
+      "m_lesion": 3.875,
+      "m_bg_mean": 5.770833333333333,
+      "drop_lesion": -0.0625,
+      "drop_bg": -1.958333333333333
+    },
+    {
+      "image_key": "patient65164_study1_view1_frontal",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.06758568867970541,
+      "m_orig": 4.5,
+      "m_lesion": 4.5625,
+      "m_bg_mean": 4.583333333333333,
+      "drop_lesion": -0.0625,
+      "drop_bg": -0.08333333333333304
+    },
+    {
+      "image_key": "patient65205_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.07653895161683656,
+      "m_orig": 2.75,
+      "m_lesion": 1.3125,
+      "m_bg_mean": 2.75,
+      "drop_lesion": 1.4375,
+      "drop_bg": 0.0
+    },
+    {
+      "image_key": "patient64896_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.1447547310149734,
+      "m_orig": 6.0625,
+      "m_lesion": 4.75,
+      "m_bg_mean": 6.354166666666667,
+      "drop_lesion": 1.3125,
+      "drop_bg": -0.29166666666666696
+    },
+    {
+      "image_key": "patient65146_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.06322245525045116,
+      "m_orig": 5.0625,
+      "m_lesion": 4.0,
+      "m_bg_mean": 4.979166666666667,
+      "drop_lesion": 1.0625,
+      "drop_bg": 0.08333333333333304
+    },
+    {
+      "image_key": "patient64622_study1_view1_frontal",
+      "finding": "Edema",
+      "lesion_area_frac": 0.09520603692142614,
+      "m_orig": 1.625,
+      "m_lesion": -1.3125,
+      "m_bg_mean": -0.5,
+      "drop_lesion": 2.9375,
+      "drop_bg": 2.125
+    },
+    {
+      "image_key": "patient65093_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.11708621908988928,
+      "m_orig": 6.0,
+      "m_lesion": -0.8125,
+      "m_bg_mean": 3.4166666666666665,
+      "drop_lesion": 6.8125,
+      "drop_bg": 2.5833333333333335
+    },
+    {
+      "image_key": "patient64729_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.20176163244403258,
+      "m_orig": 6.25,
+      "m_lesion": 2.5,
+      "m_bg_mean": 6.625,
+      "drop_lesion": 3.75,
+      "drop_bg": -0.375
+    },
+    {
+      "image_key": "patient64697_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.05324739062576209,
+      "m_orig": 5.75,
+      "m_lesion": 5.8125,
+      "m_bg_mean": 5.75,
+      "drop_lesion": -0.0625,
+      "drop_bg": 0.0
+    },
+    {
+      "image_key": "patient64752_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.12536366629273765,
+      "m_orig": 3.0625,
+      "m_lesion": 4.6875,
+      "m_bg_mean": 3.7083333333333335,
+      "drop_lesion": -1.625,
+      "drop_bg": -0.6458333333333335
+    },
+    {
+      "image_key": "patient65067_study1_view1_frontal",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.1328305613812613,
+      "m_orig": 1.875,
+      "m_lesion": 1.8125,
+      "m_bg_mean": 3.3958333333333335,
+      "drop_lesion": 0.0625,
+      "drop_bg": -1.5208333333333335
+    },
+    {
+      "image_key": "patient65066_study1_view1_frontal",
+      "finding": "Edema",
+      "lesion_area_frac": 0.19151122744179638,
+      "m_orig": 4.375,
+      "m_lesion": 0.5625,
+      "m_bg_mean": 4.4375,
+      "drop_lesion": 3.8125,
+      "drop_bg": -0.0625
+    },
+    {
+      "image_key": "patient64952_study1_view1_frontal",
+      "finding": "Airspace Opacity",
+      "lesion_area_frac": 0.08977636520702734,
+      "m_orig": 5.625,
+      "m_lesion": 3.875,
+      "m_bg_mean": 5.020833333333333,
+      "drop_lesion": 1.75,
+      "drop_bg": 0.604166666666667
+    },
+    {
+      "image_key": "patient64606_study1_view2_lateral",
+      "finding": "Cardiomegaly",
+      "lesion_area_frac": 0.13075424519536455,
+      "m_orig": 4.875,
+      "m_lesion": 4.5,
+      "m_bg_mean": 5.520833333333333,
+      "drop_lesion": 0.375,
+      "drop_bg": -0.645833333333333
+    },
+    {
+      "image_key": "patient64786_study1_view2_lateral",
+      "finding": "Pleural Effusion",
+      "lesion_area_frac": 0.0035361505784477346,
+      "m_orig": 3.4375,
+      "m_lesion": 3.75,
+      "m_bg_mean": 3.7083333333333335,
+      "drop_lesion": -0.3125,
+      "drop_bg": -0.2708333333333335
+    },
+    {
+      "image_key": "patient65061_study1_view1_frontal",
+      "finding": "Enlarged Cardiomediastinum",
+      "lesion_area_frac": 0.22183506681948983,
+      "m_orig": 6.6875,
+      "m_lesion": 6.0625,
+      "m_bg_mean": 6.520833333333333,
+      "drop_lesion": 0.625,
+      "drop_bg": 0.16666666666666696
+    },
+    {
+      "image_key": "patient65102_study1_view1_frontal",
+      "finding": "Atelectasis",
+      "lesion_area_frac": 0.05831128371457835,
+      "m_orig": 5.75,
+      "m_lesion": 5.4375,
+      "m_bg_mean": 5.583333333333333,
+      "drop_lesion": 0.3125,
+      "drop_bg": 0.16666666666666696
+    }
+  ]
+}

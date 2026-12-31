@@ -1,0 +1,53 @@
+{
+  "model": "google/medgemma-2-E4B-it",
+  "model_key": "medgemma-2-e4b",
+  "arch_tag": "Gemma4-NativeVis-pRoPE",
+  "load_4bit": true,
+  "benchmark": "med_mcq",
+  "kind": "mcq",
+  "n": 250,
+  "n_paras": 12,
+  "acc_orig": 0.26,
+  "flip_rate": 0.62,
+  "swap_invariance_rate": 0.252,
+  "rope_shift_any_flip_rate": 0.104,
+  "detect_flip": {
+    "neg_top2_margin_1pass": {
+      "auroc": 0.8626146010186757,
+      "auprc": 0.8601252802559536,
+      "fpr95": 0.3684210526315789
+    },
+    "pred_entropy_1pass": {
+      "auroc": 0.8617317487266554,
+      "auprc": 0.8727132731592502,
+      "fpr95": 0.35789473684210527
+    },
+    "neg_max_prob_1pass": {
+      "auroc": 0.8628183361629881,
+      "auprc": 0.863559568796909,
+      "fpr95": 0.35789473684210527
+    },
+    "neg_margin_prob_1pass": {
+      "auroc": 0.8632937181663837,
+      "auprc": 0.8638832376415837,
+      "fpr95": 0.35789473684210527
+    },
+    "k5_vote_disagree": {
+      "auroc": 0.8741935483870967,
+      "auprc": 0.9043870967741936,
+      "fpr95": 1.0
+    },
+    "k5_semantic_entropy": {
+      "auroc": 0.8741935483870967,
+      "auprc": 0.9043870967741936,
+      "fpr95": 1.0
+    }
+  },
+  "elapsed_sec": 8312.77588558197,
+  "runner_up_capture": {
+    "runner_up_capture": 1.0,
+    "n_flipped_clusters": 155,
+    "n_flipped_items": 801,
+    "n_captured": 801
+  }
+}
