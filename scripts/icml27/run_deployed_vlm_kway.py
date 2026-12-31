@@ -96,6 +96,15 @@ def _norm_text(s: str) -> str:
 # Benchmark loaders (auto-download from HF or build from bucket CSVs)
 # ---------------------------------------------------------------------------
 
+def _resolve_med_image_path(image_path: str) -> str | None:
+    if os.path.exists(image_path):
+        return image_path
+    cand = os.path.join("/content/padchest", os.path.basename(image_path))
+    if os.path.exists(cand):
+        return cand
+    return None
+
+
 def load_benchmark_items(
     benchmark: str,
     n_samples: int = 500,
@@ -113,19 +122,22 @@ def load_benchmark_items(
         if not rows:
             rows = json.load(open(med_index))
         rng.shuffle(rows)
-        for r in rows[:n_samples]:
-            if not os.path.exists(r["image_path"]):
+        for r in rows:
+            ip = _resolve_med_image_path(r["image_path"])
+            if not ip:
                 continue
             opts = r["options"]
             paras = [r["question"]] + [p["text"] for p in mcq_paraphrases(opts)[: n_paras - 1]]
             items.append({
                 "id": r["uid"],
-                "image_path": r["image_path"],
+                "image_path": ip,
                 "answer": r["answer"],
                 "choices": LETTERS,
                 "prompts": [p + "\nRespond with only a single letter (A, B, C, or D).\nAnswer:" for p in paras],
                 "kind": "mcq",
             })
+            if len(items) >= n_samples:
+                break
         return items
 
     if benchmark == "med_open":
@@ -133,17 +145,20 @@ def load_benchmark_items(
             raise FileNotFoundError("--med-index pointing to index_k8_finding.json is required for med_open")
         rows = [r for r in json.load(open(med_index)) if r.get("split", "").startswith("ood_") or r.get("split") == "val"]
         rng.shuffle(rows)
-        for r in rows[:n_samples]:
-            if not os.path.exists(r["image_path"]):
+        for r in rows:
+            ip = _resolve_med_image_path(r["image_path"])
+            if not ip:
                 continue
             paras = [r["question"]] + [p["text"] for p in r["paraphrases"][: n_paras - 1]]
             items.append({
                 "id": r["uid"],
-                "image_path": r["image_path"],
+                "image_path": ip,
                 "answer": _norm_text(r["answer"]),
                 "prompts": [p + "\nAnswer with only the single finding name (or normal).\nAnswer:" for p in paras],
                 "kind": "open",
             })
+            if len(items) >= n_samples:
+                break
         return items
 
     from datasets import load_dataset  # type: ignore
