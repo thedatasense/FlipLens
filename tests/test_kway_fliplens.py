@@ -188,6 +188,23 @@ class TestTemplatesAndKWayIndex(unittest.TestCase):
         self.assertEqual(set(cc.keys()), {"0", "1", "2", "3"})
         self.assertEqual(len(set(cc.values())), 1, f"count not balanced: {cc}")
 
+        # Regression test: never dump unbalanced records when a required class has <2 items
+        unbal = [{"answer": "A"}, {"answer": "A"}, {"answer": "B"}, {"answer": "B"}, {"answer": "C"}]
+        self.assertEqual(bk._balance_records(unbal, rng, required_classes=["A", "B", "C", "D"]), [])
+        self.assertEqual(bk._balance_records(unbal, rng, required_classes=["A", "B", "C"]), [])
+
+        # Rare-class multi-label top-up test: consolidation has only 1 single-label image + 9 two-label images
+        rare_labels = {k: v for k, v in synth_labels.items() if v != {"consolidation"}}
+        rare_labels["patient900/cons_single.png"] = {"consolidation"}
+        for i in range(9):
+            rare_labels[f"patient9{i+1:02d}/cons_eff_{i}.png"] = {"consolidation", "effusion"}
+        k8_top = bk.build_k8_finding_records(rare_labels, "chexpert", lambda _: "ood_chexpert", rng)
+        c8_top = Counter(r["answer"] for r in k8_top)
+        self.assertEqual(len(c8_top), 8)
+        self.assertEqual(c8_top["consolidation"], 10)
+        self.assertEqual(len(set(c8_top.values())), 1)
+        self.assertEqual(len({r["image_path"] for r in k8_top}), len(k8_top))
+
 
 class TestZeroGpuAudit(unittest.TestCase):
     def test_ranking_metrics_analytic(self):

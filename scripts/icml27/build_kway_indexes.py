@@ -199,20 +199,116 @@ def load_chexlocalize_labels(csv_paths: list[str], img_root: str | None = None) 
     return dict(img_labels)
 
 
-def _balance_records(records: list[dict], rng: random.Random, cap_per_class: int = 0) -> list[dict]:
-    """Uniformly balance records across all answer classes."""
+def load_nih_labels(
+    nih_csv: str,
+    nih_img_dir: str,
+    per_group: int = 550,
+    seed: int = 0,
+    fetch_from_bucket: str | None = None,
+) -> dict[str, set[str]]:
+    """Load patient-disjoint stratified NIH ChestX-ray14 image->finding sets.
+
+    Selects up to `per_group` images for each single-label K8 class and each
+    ordinal count (0, 1, 2, 3+), optionally batch-downloading only the selected
+    PNGs from `hf://buckets/<bucket>/nih/<Image Index>`.
+    """
+    nih_map = {
+        "Cardiomegaly": "cardiomegaly",
+        "Effusion": "effusion",
+        "Pneumothorax": "pneumothorax",
+        "Atelectasis": "atelectasis",
+        "Consolidation": "consolidation",
+        "Nodule": "nodule",
+        "Mass": "nodule",
+        "Infiltration": "infiltrates",
+        "Edema": "infiltrates",
+    }
+    rng = random.Random(seed)
+    os.makedirs(nih_img_dir, exist_ok=True)
+
+    raw_by_img: dict[str, set[str]] = {}
+    groups: dict[str, list[str]] = defaultdict(list)
+    with open(nih_csv, newline="") as f:
+        for r in csv.DictReader(f):
+            iid = (r.get("Image Index") or "").strip()
+            if not iid or iid.startswith("._"):
+                continue
+            raw_labs = [x.strip() for x in (r.get("Finding Labels") or "").split("|") if x.strip()]
+            if raw_labs == ["No Finding"]:
+                mapped: set[str] = set()
+            else:
+                mapped = {nih_map[x] for x in raw_labs if x in nih_map}
+                # Skip images that have other NIH abnormalities outside FINDINGS_7 when calling "normal"
+                if not mapped and any(x != "No Finding" for x in raw_labs):
+                    continue
+            raw_by_img[iid] = mapped
+            if len(mapped) == 0:
+                groups["k8:normal"].append(iid)
+            elif len(mapped) == 1:
+                groups[f"k8:{next(iter(mapped))}"].append(iid)
+            groups[f"cnt:{min(len(mapped), 3)}"].append(iid)
+
+    selected: set[str] = set()
+    for g_key, cands in sorted(groups.items()):
+        pool = sorted(cands)
+        rng.shuffle(pool)
+        selected.update(pool[:per_group])
+
+    if fetch_from_bucket:
+        to_dl = [
+            (f"nih/{iid}", os.path.join(nih_img_dir, iid))
+            for iid in sorted(selected)
+            if not os.path.exists(os.path.join(nih_img_dir, iid))
+        ]
+        if to_dl:
+            print(f"[nih] downloading {len(to_dl)} selected PNGs from hf://buckets/{fetch_from_bucket}/nih/ ...", flush=True)
+            from bucket_io import resolve_hf_token
+            from huggingface_hub import download_bucket_files  # type: ignore
+
+            tok = resolve_hf_token()
+            chunk_sz = 500
+            for lo in range(0, len(to_dl), chunk_sz):
+                download_bucket_files(fetch_from_bucket, files=to_dl[lo : lo + chunk_sz], token=tok)
+
+    out: dict[str, set[str]] = {}
+    for iid in sorted(selected):
+        p = os.path.join(nih_img_dir, iid)
+        if os.path.exists(p):
+            out[p] = raw_by_img[iid]
+    return out
+
+
+def _source_for_path(image_path: str, default_source: str) -> str:
+    if default_source != "in_domain":
+        return default_source
+    base = os.path.basename(image_path)
+    if re.match(r"^\d{8}_\d{3}\.png$", base):
+        return "nih"
+    return "padchest"
+
+
+def _balance_records(
+    records: list[dict],
+    rng: random.Random,
+    cap_per_class: int = 0,
+    required_classes: list[str] | None = None,
+) -> list[dict]:
+    """Strictly uniformly balance records (exact 1/K per class). Never returns unbalanced fallbacks."""
     by: dict[str, list[dict]] = defaultdict(list)
     for r in records:
         by[r["answer"]].append(r)
-    if len(by) < 2:
-        return records
-    n = min(len(v) for v in by.values())
+    classes = list(required_classes) if required_classes is not None else sorted(by.keys())
+    if len(classes) < 2:
+        return []
+    if any(len(by.get(c, [])) == 0 for c in classes):
+        return []
+    n = min(len(by[c]) for c in classes)
     if cap_per_class > 0:
         n = min(n, cap_per_class)
     if n < 2:
-        return records
+        return []
     out = []
-    for k in sorted(by):
+    for k in sorted(classes):
         out.extend(rng.sample(by[k], n))
     rng.shuffle(out)
     return out
@@ -226,39 +322,68 @@ def build_k8_finding_records(
     cap_per_class: int = 0,
     prefer_single_label: bool = True,
 ) -> list[dict]:
-    """Build balanced 8-way primary finding records."""
+    """Build strictly 1/8-balanced 8-way primary finding records.
+
+    Prefers pure single-label radiographs first; if a rare finding has fewer
+    single-label cases than other classes in a split, tops up ONLY under-represented
+    classes using multi-label radiographs (2-label before 3-label), assigning each
+    image at most once to its rarest present finding.
+    """
     paras = multiclass_finding_paraphrases()
-    by_split: dict[str, list[dict]] = defaultdict(list)
-    cid = 0
+    single_by_split: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    multi_by_split: dict[str, list[tuple[int, str, list[str], str]]] = defaultdict(list)
+
     for ip, labs in sorted(img_labels.items()):
+        src = _source_for_path(ip, source)
+        sp = split_fn(ip, src) if source == "in_domain" else split_fn(ip)
         mapped = sorted(labs & set(FINDINGS_7))
         if len(mapped) == 0:
-            cls = "normal"
+            single_by_split[sp].append((ip, "normal", src))
         elif len(mapped) == 1:
-            cls = mapped[0]
-        elif prefer_single_label:
-            continue
+            single_by_split[sp].append((ip, mapped[0], src))
+        elif not prefer_single_label:
+            single_by_split[sp].append((ip, rng.choice(mapped), src))
         else:
-            cls = rng.choice(mapped)
-        sp = split_fn(ip)
-        by_split[sp].append({
-            "uid": f"{source}_k8:{cid}",
-            "image_path": ip,
-            "question": "what is the primary finding on this chest x-ray?",
-            "answer": cls,
-            "paraphrases": paras,
-            "split": sp,
-            "source": source,
-            "patient_id": _extract_patient_id(ip, source),
-        })
-        cid += 1
+            multi_by_split[sp].append((len(mapped), ip, mapped, src))
+
+    by_split: dict[str, list[dict]] = defaultdict(list)
+    cid = 0
+    all_splits = sorted(set(single_by_split) | set(multi_by_split))
+    for sp in all_splits:
+        chosen = list(single_by_split[sp])
+        counts = Counter(cls for _, cls, _ in chosen)
+        if prefer_single_label and multi_by_split[sp]:
+            # Top up rare positive classes using lowest-cardinality multi-label images first
+            target_goal = max(counts.values()) if counts else 0
+            if cap_per_class > 0:
+                sp_cap = int(cap_per_class * (0.85 if sp == "train" else 0.15)) if sp in ("train", "val") else cap_per_class
+                target_goal = min(max(target_goal, sp_cap), sp_cap)
+            for _, ip, mapped, src in sorted(multi_by_split[sp], key=lambda x: (x[0], x[1])):
+                rarest_cls = min(mapped, key=lambda c: (counts[c], c))
+                if target_goal == 0 or counts[rarest_cls] < target_goal:
+                    chosen.append((ip, rarest_cls, src))
+                    counts[rarest_cls] += 1
+
+        for ip, cls, src in chosen:
+            by_split[sp].append({
+                "uid": f"{src}_k8:{cid}",
+                "image_path": ip,
+                "question": "what is the primary finding on this chest x-ray?",
+                "answer": cls,
+                "paraphrases": paras,
+                "split": sp,
+                "source": src,
+                "patient_id": _extract_patient_id(ip, src),
+            })
+            cid += 1
+
     out = []
     for sp, recs in by_split.items():
         if sp in ("train", "val"):
             cap = int(cap_per_class * (0.85 if sp == "train" else 0.15)) if cap_per_class else 0
         else:
             cap = cap_per_class
-        out.extend(_balance_records(recs, rng, cap_per_class=cap))
+        out.extend(_balance_records(recs, rng, cap_per_class=cap, required_classes=K8_CLASSES))
     return out
 
 
@@ -278,6 +403,7 @@ def build_k4_mcq_records(
         neg = [f for f in FINDINGS_7 if f not in labs]
         if not pos or len(neg) < 3:
             continue
+        src = _source_for_path(ip, source)
         gt = rng.choice(pos)
         distractors = rng.sample(neg, 3)
         # Rotate true option position round-robin for strict 25% A/B/C/D balance
@@ -291,9 +417,9 @@ def build_k4_mcq_records(
             f"which finding is present? "
             f"A) {options_disp[0]} B) {options_disp[1]} C) {options_disp[2]} D) {options_disp[3]}"
         )
-        sp = split_fn(ip)
+        sp = split_fn(ip, src) if source == "in_domain" else split_fn(ip)
         by_split[sp].append({
-            "uid": f"{source}_mcq:{cid}",
+            "uid": f"{src}_mcq:{cid}",
             "image_path": ip,
             "question": q_canon,
             "answer": ans_letter,
@@ -301,8 +427,8 @@ def build_k4_mcq_records(
             "options": options_disp,
             "paraphrases": mcq_paraphrases(options_disp),
             "split": sp,
-            "source": source,
-            "patient_id": _extract_patient_id(ip, source),
+            "source": src,
+            "patient_id": _extract_patient_id(ip, src),
         })
         cid += 1
     out = []
@@ -311,7 +437,7 @@ def build_k4_mcq_records(
             cap = int(cap_per_class * (0.85 if sp == "train" else 0.15)) if cap_per_class else 0
         else:
             cap = cap_per_class
-        out.extend(_balance_records(recs, rng, cap_per_class=cap))
+        out.extend(_balance_records(recs, rng, cap_per_class=cap, required_classes=K4_MCQ_CLASSES))
     return out
 
 
@@ -327,18 +453,19 @@ def build_k4_count_records(
     by_split: dict[str, list[dict]] = defaultdict(list)
     cid = 0
     for ip, labs in sorted(img_labels.items()):
+        src = _source_for_path(ip, source)
         cnt = min(len(labs & set(FINDINGS_7)), 3)
         ans = str(cnt)
-        sp = split_fn(ip)
+        sp = split_fn(ip, src) if source == "in_domain" else split_fn(ip)
         by_split[sp].append({
-            "uid": f"{source}_cnt:{cid}",
+            "uid": f"{src}_cnt:{cid}",
             "image_path": ip,
             "question": "how many thoracic findings are present (0, 1, 2, or 3 for 3+)?",
             "answer": ans,
             "paraphrases": paras,
             "split": sp,
-            "source": source,
-            "patient_id": _extract_patient_id(ip, source),
+            "source": src,
+            "patient_id": _extract_patient_id(ip, src),
         })
         cid += 1
     out = []
@@ -347,7 +474,7 @@ def build_k4_count_records(
             cap = int(cap_per_class * (0.85 if sp == "train" else 0.15)) if cap_per_class else 0
         else:
             cap = cap_per_class
-        out.extend(_balance_records(recs, rng, cap_per_class=cap))
+        out.extend(_balance_records(recs, rng, cap_per_class=cap, required_classes=K4_COUNT_CLASSES))
     return out
 
 
@@ -410,7 +537,8 @@ def encode_missing_images(
                     continue
             if not imgs:
                 continue
-            px = proc(images=imgs, return_tensors="pt",
+            big = [im.resize((IMAGE_SIZE, IMAGE_SIZE)) for im in imgs]
+            px = proc(images=big, return_tensors="pt",
                       size={"height": IMAGE_SIZE, "width": IMAGE_SIZE})["pixel_values"].to(device, dtype)
             out = vmodel(pixel_values=px, interpolate_pos_encoding=True)
             hs = out.last_hidden_state  # [B, 4096, 1152]
@@ -419,7 +547,11 @@ def encode_missing_images(
             k = max(1, g // 16)
             grid = hs.float().transpose(1, 2).reshape(B, D, g, g)
             pooled_patch = F.avg_pool2d(grid, kernel_size=k, stride=k).flatten(2).transpose(1, 2)
-            gnd = out.pooler_output.float() if getattr(out, "pooler_output", None) is not None else hs.float().mean(dim=1)
+            px_448 = proc(images=imgs, return_tensors="pt")["pixel_values"].to(device, dtype)
+            im_feat = mdl.get_image_features(pixel_values=px_448)
+            if not isinstance(im_feat, torch.Tensor):
+                im_feat = im_feat.pooler_output
+            gnd = F.normalize(im_feat.float(), dim=-1)
             new_paths.extend(valid_p)
             new_feats.append(pooled_patch.half().cpu())
             new_pooled.append(gnd.half().cpu())
@@ -439,6 +571,9 @@ def encode_missing_images(
 
 def _print_stats(name: str, recs: list[dict]) -> None:
     print(f"\n[{name}] total={len(recs)} unique_imgs={len({r['image_path'] for r in recs})}")
+    train_pids = {r["patient_id"] for r in recs if r["split"] == "train"}
+    val_pids = {r["patient_id"] for r in recs if r["split"] == "val"}
+    print(f"  train/val patient overlap={len(train_pids & val_pids)} (must be 0)")
     for sp in ("train", "val", "ood_vindr", "ood_chexpert"):
         sub = [r for r in recs if r["split"] == sp]
         if not sub:
@@ -451,6 +586,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", choices=["k8_finding", "k4_mcq", "k4_count", "all"], default="all")
     ap.add_argument("--padchest-index", default="/content/fliplens_cache/index_padchest_balanced_full.json")
+    ap.add_argument("--nih-csv", default=None, help="Path to NIH Data_Entry_2017_v2020.csv")
+    ap.add_argument("--nih-img-dir", default="/content/nih")
+    ap.add_argument("--auto-nih", action="store_true",
+                    help="Auto-fetch NIH Data_Entry CSV from HF and stratified PNGs from bucket/nih/")
+    ap.add_argument("--nih-per-group", type=int, default=550)
+    ap.add_argument("--bucket", default="binesh/tbucket")
     ap.add_argument("--vindr-csv", default=None)
     ap.add_argument("--vindr-png-dir", default=None)
     ap.add_argument("--chex-csvs", nargs="*", default=[])
@@ -461,7 +602,7 @@ def main():
     ap.add_argument("--encode-missing", action="store_true")
     ap.add_argument("--base-feats", default="/content/fliplens_cache/medsiglip_feats.pt")
     ap.add_argument("--base-pooled", default="/content/fliplens_cache/medsiglip_pooled.pt")
-    ap.add_argument("--batch-size", type=int, default=24)
+    ap.add_argument("--batch-size", type=int, default=48)
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
@@ -469,6 +610,32 @@ def main():
 
     pc_labels = load_padchest_labels_from_index(args.padchest_index) if os.path.exists(args.padchest_index) else {}
     print(f"[labels] padchest images={len(pc_labels)}")
+
+    nih_csv = args.nih_csv
+    if args.auto_nih and (not nih_csv or not os.path.exists(nih_csv)):
+        from huggingface_hub import hf_hub_download  # type: ignore
+
+        nih_csv = hf_hub_download(
+            "alkzar90/NIH-Chest-X-ray-dataset",
+            "data/Data_Entry_2017_v2020.csv",
+            repo_type="dataset",
+        )
+    nih_labels = (
+        load_nih_labels(
+            nih_csv,
+            args.nih_img_dir,
+            per_group=args.nih_per_group,
+            seed=args.seed,
+            fetch_from_bucket=args.bucket if args.auto_nih else None,
+        )
+        if nih_csv and os.path.exists(nih_csv)
+        else {}
+    )
+    print(f"[labels] nih images={len(nih_labels)}")
+
+    in_dom_labels = {**pc_labels, **nih_labels}
+    print(f"[labels] combined in-domain (padchest+nih) images={len(in_dom_labels)}")
+
     vindr_labels = load_vindr_labels(args.vindr_csv, args.vindr_png_dir) if args.vindr_csv and os.path.exists(args.vindr_csv) else {}
     print(f"[labels] vindr images={len(vindr_labels)}")
     chex_labels = load_chexlocalize_labels(args.chex_csvs, args.chex_img_dir) if args.chex_csvs else {}
@@ -476,27 +643,27 @@ def main():
 
     tasks = ["k8_finding", "k4_mcq", "k4_count"] if args.task == "all" else [args.task]
     needed_imgs: set[str] = set()
-    pc_split = lambda ip: _hash_split(_extract_patient_id(ip, "padchest"), 0.85)
+    in_dom_split = lambda ip, src: _hash_split(_extract_patient_id(ip, src), 0.85)
 
     for task in tasks:
         recs: list[dict] = []
         if task == "k8_finding":
-            if pc_labels:
-                recs += build_k8_finding_records(pc_labels, "padchest", pc_split, rng, args.cap_per_class)
+            if in_dom_labels:
+                recs += build_k8_finding_records(in_dom_labels, "in_domain", in_dom_split, rng, args.cap_per_class)
             if vindr_labels:
                 recs += build_k8_finding_records(vindr_labels, "vindr", lambda _: "ood_vindr", rng, args.cap_per_class)
             if chex_labels:
                 recs += build_k8_finding_records(chex_labels, "chexpert", lambda _: "ood_chexpert", rng, args.cap_per_class)
         elif task == "k4_mcq":
-            if pc_labels:
-                recs += build_k4_mcq_records(pc_labels, "padchest", pc_split, rng, args.cap_per_class)
+            if in_dom_labels:
+                recs += build_k4_mcq_records(in_dom_labels, "in_domain", in_dom_split, rng, args.cap_per_class)
             if vindr_labels:
                 recs += build_k4_mcq_records(vindr_labels, "vindr", lambda _: "ood_vindr", rng, args.cap_per_class)
             if chex_labels:
                 recs += build_k4_mcq_records(chex_labels, "chexpert", lambda _: "ood_chexpert", rng, args.cap_per_class)
         elif task == "k4_count":
-            if pc_labels:
-                recs += build_k4_count_records(pc_labels, "padchest", pc_split, rng, args.cap_per_class)
+            if in_dom_labels:
+                recs += build_k4_count_records(in_dom_labels, "in_domain", in_dom_split, rng, args.cap_per_class)
             if vindr_labels:
                 recs += build_k4_count_records(vindr_labels, "vindr", lambda _: "ood_vindr", rng, args.cap_per_class)
             if chex_labels:
