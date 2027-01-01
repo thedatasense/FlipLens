@@ -235,6 +235,42 @@ class TestZeroGpuAudit(unittest.TestCase):
             self.assertGreater(m["auprc"], m["base_rate"] * 5.0)
             self.assertTrue(0.0 <= m["fpr_at_95tpr"] <= 1.0)
 
+    def test_reviewer_controls_export_s4(self):
+        import tempfile
+        import run_reviewer_controls as rc
+
+        with tempfile.TemporaryDirectory() as td:
+            for s in (0, 1):
+                rd = Path(td) / f"augmented_s{s}"
+                rd.mkdir()
+                (rd / "result.json").write_text(json.dumps({
+                    "s4_patching": {
+                        "val": {
+                            "n_flip_clusters": 40 + s * 10,
+                            "n_test": 20 + s * 5,
+                            "ans_full_recovery": [0.5, 0.8, 0.9, 0.98, 0.99, 1.0],
+                            "pair_specific_1d_recovery": [0.4, 0.7, 0.85, 0.97, 0.98, 1.0],
+                            "readout_kminus1_recovery": [0.45, 0.75, 0.88, 0.98, 0.99, 1.0],
+                            "heldout_svd_recovery": {"r1": [0.3, 0.6, 0.8, 0.9, 0.92, 0.93]},
+                            "random_subspace_control": {"r1": [0.01, 0.02, 0.01, 0.02, 0.01, 0.02]},
+                            "sv_cumvar": {"L4": {"r1": 0.70 + 0.02 * s}},
+                        }
+                    },
+                    "s6_detection": {
+                        "val": {
+                            "selective_by_top2_margin": {
+                                "0.8": {"acc": 0.60, "flip_ho24": 0.10, "unrel_multi8": 0.001}
+                            }
+                        }
+                    },
+                }), encoding="utf-8")
+            out_p = Path(td) / "out.json"
+            agg = rc.export_s4_and_selective(td, "k4_mcq", str(out_p))
+            self.assertEqual(agg["n_runs"], 2)
+            s4v = agg["regimes"]["augmented"]["splits"]["val"]["s4_patching"]
+            self.assertAlmostEqual(s4v["ans_full_recovery"][5]["mean"], 1.0)
+            self.assertAlmostEqual(s4v["sv_cumvar"]["L4"]["r1"]["mean"], 0.71)
+
 
 @unittest.skipUnless(HAS_NUMPY, "numpy not installed")
 class TestNumpyMetricsAndCheXlocalize(unittest.TestCase):
