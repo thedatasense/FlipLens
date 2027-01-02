@@ -61,7 +61,8 @@ def export_s4_and_selective(runs_dir: str, task: str, out_path: str) -> dict:
     per_run = {}
     for p in sorted(glob.glob(os.path.join(runs_dir, "*", "result.json"))):
         tag = os.path.basename(os.path.dirname(p))
-        per_run[tag] = json.load(open(p))
+        with open(p, encoding="utf-8") as f:
+            per_run[tag] = json.load(f)
 
     regimes = sorted({tag.rsplit("_s", 1)[0] for tag in per_run if "_s" in tag})
     agg: dict = {"task": task, "n_runs": len(per_run), "regimes": {}}
